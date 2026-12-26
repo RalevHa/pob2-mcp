@@ -22,6 +22,8 @@ Building's trade dialog does.
 
 ## About this fork
 
+Everything the server, the page and the plugin can do, in Thai: [FEATURES.md](FEATURES.md).
+
 This is a modified copy of [parkerault/pob2-mcp](https://github.com/parkerault/pob2-mcp) (GPL-3.0), changed on
 2026-12-26 to run on Path of Building 2 `0.28.1` and the Path of Exile 2 1.0 passive tree. It is not the original
 project, so please report problems with this version here and not to the original author.
@@ -32,14 +34,17 @@ What changed:
 - **Trade:** searches and links use PoB 0.28's new link format, and listings are scored at the quality PoB assumes.
 - **Weapon sets, slots and jewel sockets:** updated to PoB 0.28's data, which has three weapon sets.
 - **Leveling advice:** `plan_leveling` follows the six acts of 1.0.
+- **Plans:** `compile_plan`, `plan_from_build` and `get_node_power` handle 1.0's quest rewards, which sit on the tree
+  with no path and cost no point. Custom modifiers work with 0.28's new blocks, and a skill a weapon grants keeps its
+  supports when plan stages hold different weapons.
 - **Item tester page:** `web/`, a small local page for trying items on a build. See [below](#item-tester-page).
 
 Known limits:
 
-- **`compile_plan` and the build-guide workflow are not ready for 1.0.** Their plans, rules and test fixtures still
-  describe the 0.5 tree and campaign.
-- **The test suite is not green.** 4,231 of 4,740 tests pass. The failures traced so far load those 0.5 plans or
-  compare against 0.23.1 data, but not every one has been traced.
+- **The build-guide workflow's campaign step is not ready for 1.0.** It still sets the quest options PoB 0.28 moved to
+  the tree, and `data/league/` has no notes on the current league. The skills have not been run on 1.0 yet.
+- **The test suite is not green.** 4,247 of 4,744 tests pass. Every failure is older than the plan fixes above. At least
+  199 of them use sample plans with 0.5 quest options that PoB removed; not every other one has been traced.
 
 ## Setup
 
