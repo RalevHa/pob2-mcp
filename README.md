@@ -6,7 +6,7 @@ Building's trade dialog does.
 
 - **The engine is PoB2 itself.** A headless `luajit` process runs an unmodified
   [PathOfBuilding-PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) checkout,
-  pinned to release `v0.23.1` (`pob-pin.json`), through the small Lua bridge in `pob-api/`. Stats,
+  pinned to release `v0.28.1` (`pob-pin.json`), through the small Lua bridge in `pob-api/`. Stats,
   warnings and trade scores are the numbers PoB2 computes.
 - **Advice is PoB's.** `validate_build`, `analyze_defenses` and `get_build_issues` report PoB's own
   warning lines and comparisons of engine outputs (missing resistances, max hit taken against the
@@ -19,6 +19,26 @@ Building's trade dialog does.
   the upgrades within your budget.
 
 86 tools are listed by default; the full table is [below](#tools).
+
+## About this fork
+
+This is a modified copy of [parkerault/pob2-mcp](https://github.com/parkerault/pob2-mcp) (GPL-3.0), changed on
+2026-12-26 to run on Path of Building 2 `0.28.1` and the Path of Exile 2 1.0 passive tree. It is not the original
+project, so please report problems with this version here and not to the original author.
+
+What changed:
+
+- **Engine:** the pin moved from `v0.23.1` to `v0.28.1`. The download also works while PoB has not published that tag.
+- **Trade:** searches and links use PoB 0.28's new link format, and listings are scored at the quality PoB assumes.
+- **Weapon sets, slots and jewel sockets:** updated to PoB 0.28's data, which has three weapon sets.
+- **Leveling advice:** `plan_leveling` follows the six acts of 1.0.
+
+Known limits:
+
+- **`compile_plan` and the build-guide workflow are not ready for 1.0.** Their plans, rules and test fixtures still
+  describe the 0.5 tree and campaign.
+- **The test suite is not green.** 4,231 of 4,740 tests pass. The failures traced so far load those 0.5 plans or
+  compare against 0.23.1 data, but not every one has been traced.
 
 ## Setup
 
