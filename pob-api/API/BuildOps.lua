@@ -260,7 +260,15 @@ local function sorted_keys(map)
   return keys
 end
 
--- C-40: check `weaponSets` and `attributeChoices` against the nodes the call allocates (`nodes`),
+-- The option `effectId` of a node that offers several (PassiveSpec:SwitchVariantNode's), or nil.
+local function variant_option(treeNode, effectId)
+  for _, option in ipairs(treeNode and treeNode.isMultipleChoiceVariant and treeNode.options or {}) do
+    if option.effectId == effectId then return option end
+  end
+  return nil
+end
+
+-- C-40: check `weaponSets`, `attributeChoices` and `variantChoices` against the nodes the call allocates (`nodes`),
 -- and build what the import takes. Every problem is reported, naming the node and the reason, and
 -- nothing is changed. Returns `{weaponSets?, hashOverrides?}`, or nil and the error.
 local function tree_state_params(params, nodes)
@@ -323,6 +331,16 @@ local function tree_state_params(params, nodes)
       end
     end
   end
+  local variants = {}
+  for _, key in ipairs(sorted_keys(params.variantChoices or {})) do
+    local id, node = allocated_node(key)
+    if id then
+      local effectId = params.variantChoices[key]
+      if not node.isMultipleChoiceVariant then bad(key, 'it offers no choice of options')
+      elseif not variant_option(spec.tree.nodes[id], effectId) then bad(key, 'it has no option ' .. tostring(effectId))
+      else variants[id] = effectId end
+    end
+  end
   if #problems > 0 then return nil, table.concat(problems, '; ') end
 
   if params.attributeChoices ~= nil then
@@ -338,15 +356,21 @@ local function tree_state_params(params, nodes)
     if not ok then return nil, 'switching an attribute node failed: ' .. tostring(switchErr) end
     state.hashOverrides = hashOverrides
   end
+  if next(variants) then
+    -- PassiveSpec:ImportFromNodeList makes the switch itself from an override that names its effect.
+    state.hashOverrides = state.hashOverrides or copyTable(spec.hashOverrides or {}, true)
+    for id, effectId in pairs(variants) do state.hashOverrides[id] = { variantEffectId = effectId } end
+  end
   return state
 end
 
 -- Set tree allocation from parameters
 -- params: { classId, ascendClassId, secondaryAscendClassId?, nodes:[int], treeVersion?,
---   weaponSets?: {[nodeId]: 1|2}, attributeChoices?: {[nodeId]: "strength"|"dexterity"|"intelligence"} }
--- Without `weaponSets` and `attributeChoices`, the weapon-set tags and attribute choices are kept and
--- PoB drops any node that doesn't connect (AC-E29). With either (C-40), `weaponSets` replaces every tag,
--- `attributeChoices` is applied over the kept choices, and the call is all-or-nothing: a listed node
+--   weaponSets?: {[nodeId]: 1|2}, attributeChoices?: {[nodeId]: "strength"|"dexterity"|"intelligence"},
+--   variantChoices?: {[nodeId]: effectId} }
+-- Without `weaponSets`, `attributeChoices` and `variantChoices`, the weapon-set tags and choices are kept and
+-- PoB drops any node that doesn't connect (AC-E29). With any (C-40), `weaponSets` replaces every tag,
+-- `attributeChoices` and `variantChoices` are applied over the kept choices, and the call is all-or-nothing: a listed node
 -- that isn't in `nodes`, can't take the tag or choice, or would leave the allocation (PoB connects an
 -- untagged node only through untagged nodes) fails it, with the spec as it was.
 function M.set_tree(params)
@@ -365,7 +389,7 @@ function M.set_tree(params)
       table.insert(nodes, tonumber(v))
     end
   end
-  if params.weaponSets == nil and params.attributeChoices == nil then
+  if params.weaponSets == nil and params.attributeChoices == nil and params.variantChoices == nil then
     reimport_nodes(classId, ascendId, secondaryId, nodes, params.treeVersion)
     -- Rebuild calcs to reflect changes
     M.get_main_output()
@@ -378,7 +402,7 @@ function M.set_tree(params)
   -- What the spec keeps when a param doesn't replace it: its tags, and a copy of its choices. With its
   -- class, tree version and allocation, also what puts it back.
   local kept = {
-    weaponSets = {}, hashOverrides = spec.hashOverrides, nodes = {}, classId = spec.curClassId,
+    weaponSets = {}, hashOverrides = copyTable(spec.hashOverrides or {}, true), nodes = {}, classId = spec.curClassId,
     ascendId = spec.curAscendClassId, secondaryId = spec.curSecondaryAscendClassId or 0, treeVersion = spec.treeVersion,
   }
   for id, node in pairs(spec.allocNodes or {}) do
@@ -873,6 +897,33 @@ local function strip_colour_codes(text)
   return (tostring(text):gsub('%^x%x%x%x%x%x%x', ''):gsub('%^%d', ''))
 end
 
+-- PoB 0.28 keeps custom modifiers as titled blocks beside the inputs (ConfigTab's customModsList), not as an option any
+-- more. Here they stay the one text option `customMods`: read, it is the enabled blocks' lines; written, it replaces
+-- those blocks with one and keeps the disabled ones.
+local CUSTOM_MODS = 'customMods'
+
+local function config_input(configSet, key)
+  if key ~= CUSTOM_MODS then return configSet.input[key] end
+  local texts = {}
+  for _, block in ipairs(configSet.customModsList or {}) do
+    if block.enabled ~= false and tostring(block.text or ''):match('%S') then texts[#texts + 1] = block.text end
+  end
+  return texts[1] and table.concat(texts, '\n') or configSet.input[key]
+end
+
+local function write_config_input(configSet, key, value)
+  if key ~= CUSTOM_MODS then
+    configSet.input[key] = value
+    return
+  end
+  local blocks = { { title = 'Default', enabled = true, text = value or '' } }
+  for _, block in ipairs(configSet.customModsList or {}) do
+    if block.enabled == false then blocks[#blocks + 1] = block end
+  end
+  configSet.customModsList = blocks
+  configSet.input[key] = nil
+end
+
 local function config_options()
   if configOptionsCache then return configOptionsCache end
   local ok, varList = pcall(LoadModule, 'Modules/ConfigOptions')
@@ -897,6 +948,10 @@ local function config_options()
       list[#list + 1] = option
       byVar[varData.var] = option
     end
+  end
+  if not byVar[CUSTOM_MODS] then
+    byVar[CUSTOM_MODS] = { var = CUSTOM_MODS, type = 'text', section = 'Custom Modifiers', varData = {} }
+    list[#list + 1] = byVar[CUSTOM_MODS]
   end
   configOptionsCache = { list = list, byVar = byVar }
   return configOptionsCache
@@ -928,7 +983,7 @@ function M.get_config()
   if not opts then return nil, err end
   local input, defaults, options = {}, {}, {}
   for _, option in ipairs(opts.list) do
-    local v = configSet.input[option.var]
+    local v = config_input(configSet, option.var)
     if is_scalar(v) then
       input[option.var] = v
     else
@@ -1041,7 +1096,7 @@ function M.set_config(params)
     if not ok then return nil, value end
     values[k] = { value = value }
   end
-  for _, k in ipairs(keys) do configSet.input[k] = values[k].value end
+  for _, k in ipairs(keys) do write_config_input(configSet, k, values[k].value) end
   ct:BuildModList()
   M.get_main_output()
   return true
@@ -1051,6 +1106,8 @@ end
 -- (API/Compile.lua's compile_check, C-41), so the two never disagree on what a valid option is. The lookup's
 -- config mode (API/Lookup.lua, C-37c) reads the same list.
 M.config_options = config_options
+M.config_input = config_input
+M.write_config_input = write_config_input
 M.config_value = config_value
 
 

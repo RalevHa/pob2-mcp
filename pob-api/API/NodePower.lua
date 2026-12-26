@@ -54,7 +54,7 @@
 -- default 2%), and the clear entry's radius and uses per second (default 0 each), read as
 -- src/plan/record.ts reads them (the minion's when the clear skill summons one), measured with `clearGroup`
 -- (default the main group) as the main group. `clearGroup` is the plan's group number, as the compile record numbers
--- it (D-435): Compile.lua's group_indices, the groups without a `source` in order, then PoB's own, mapped to PoB's
+-- it (D-435): Compile.lua's group_indices, the plan's groups in order, then PoB's own, mapped to PoB's
 -- index at call time; the reply's clear entry carries that number.
 --
 -- Protected, never removed with any branch containing them: `keep`; a node with a "Grants Skill:" line; a jewel
@@ -208,8 +208,9 @@ local function is_start(node)
   return node ~= nil and (node.type == 'ClassStart' or node.type == 'AscendClassStart')
 end
 
+-- A 1.0 quest reward is on the tree's data but costs no point and links to nothing, so it is never a move.
 local function is_main(node)
-  return node ~= nil and not node.ascendancyName and not is_start(node)
+  return node ~= nil and not node.ascendancyName and not node.isQuestReward and not is_start(node)
 end
 
 local function node_name(node)
@@ -644,7 +645,7 @@ local function run_pass(ctx)
     local dist, nodes = bucket[1], bucket[2]
     if dist > ctx.depth then break end
     for id, node in pairs(nodes) do
-      local report = REPORT_TYPES[node.type] and not node.ascendancyName
+      local report = REPORT_TYPES[node.type] and is_main(node)
       if not node.alloc then
         if ctx.mode == 'power' or report then
           local e = { id = id, node = node, dist = dist }
@@ -1030,7 +1031,7 @@ local function try_swap(ctx, scratch, orig, origCounts, pick)
     for _, id in ipairs(sorted_ids(scratch.nodes)) do
       local n = scratch.nodes[id]
       local rootMode = n.pathRoot and (n.pathRoot.allocMode or 0)
-      if not n.alloc and REPORT_TYPES[n.type] and not n.ascendancyName and n.modKey ~= nil and n.modKey ~= ''
+      if not n.alloc and REPORT_TYPES[n.type] and is_main(n) and n.modKey ~= nil and n.modKey ~= ''
           and not ctx.granted[id] and n.path and #n.path >= 1 and #n.path <= limit
           and #(n.intuitiveLeapLikesAffecting or {}) == 0 and n.pathRoot
           and (rootMode == 0 or (pool ~= nil and rootMode == pool)) and (pool == nil or path_taggable(n))
@@ -1442,7 +1443,7 @@ local function measure_call(params, ctx)
       if not spec.allocNodes[id] then
         fail(('free: %s [%d] isn\'t allocated in this loadout'):format(node_name(n), id))
       elseif not is_main(n) then
-        fail(('free: %s [%d] is an ascendancy or start node; free takes main-tree nodes'):format(node_name(n), id))
+        fail(('free: %s [%d] is an ascendancy, start or quest reward node; free takes main-tree nodes'):format(node_name(n), id))
       elseif mode ~= nil and (n.allocMode or 0) ~= mode then
         local function what(m) return m == 0 and 'untagged' or ('tagged to weapon set ' .. m) end
         fail(('free: %s [%d] is %s and %s [%d] %s; free takes untagged nodes, or nodes of one weapon set'):format(
@@ -2730,8 +2731,8 @@ function M.node_power(params)
     ctx.figure = figure_params()
 
     -- D-435 (C-55): `clearGroup` is the plan's group number, as the compile record numbers it, mapped to PoB's index
-    -- here, after the loadout's skill set is selected and calculated: Compile.lua's group_indices numbers the groups
-    -- without a `source` first, in order, then PoB's own (a skill an item or the tree grants), which PoB may list
+    -- here, after the loadout's skill set is selected and calculated: Compile.lua's group_indices numbers the plan's
+    -- groups first, in order, then PoB's own (a skill an item or the tree grants), which PoB may list
     -- before them. A build not compiled from a plan is numbered the same way: its own groups in order, PoB's granted
     -- ones after them. Without `clearGroup`, the main group.
     local groups = build.skillsTab.socketGroupList or {}

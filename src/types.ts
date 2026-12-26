@@ -115,6 +115,14 @@ export interface ConfigSet {
   title?: string;
   Input?: ConfigInput | ConfigInput[];
   Placeholder?: ConfigInput | ConfigInput[];
+  /** PoB 0.28's custom modifiers: a block's text, bare when it has no attributes. */
+  CustomModifierBlock?: CustomModifierBlock | CustomModifierBlock[];
+}
+
+export interface CustomModifierBlock {
+  title?: string;
+  enabled?: string;
+  '#text'?: string | number;
 }
 
 export interface ParsedConfiguration {

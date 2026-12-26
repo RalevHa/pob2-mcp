@@ -40,6 +40,8 @@ export interface PobSpec {
   sockets: Map<number, string>;
   /** Attribute node → its chosen attribute (`<AttributeOverride>`). */
   attributes: Map<number, AttributeName>;
+  /** Node → the effect id of the option chosen on it (`<VariantOverride>`, PoB 0.28). */
+  variants: Map<number, number>;
   /** D-517: the nodes tagged to weapon set 1 and 2 (`<WeaponSet1 nodes>`, `<WeaponSet2 nodes>`). */
   weaponSets: { set1: number[]; set2: number[] };
 }
@@ -123,7 +125,7 @@ export interface PobFile {
 }
 
 const ARRAYS = new Set([
-  'Spec', 'Socket', 'AttributeOverride', 'Item', 'ItemSet', 'Slot', 'SkillSet', 'Skill', 'Gem', 'ConfigSet', 'Input', 'ModRange',
+  'Spec', 'Socket', 'AttributeOverride', 'VariantOverride', 'Item', 'ItemSet', 'Slot', 'SkillSet', 'Skill', 'Gem', 'ConfigSet', 'Input', 'CustomModifierBlock', 'ModRange',
 ]);
 
 type Node = Record<string, unknown>;
@@ -179,8 +181,14 @@ export function parsePobXml(xml: string): PobFile {
       for (const id of idList(o.dexNodes)) attributes.set(id, 'Dexterity');
       for (const id of idList(o.intNodes)) attributes.set(id, 'Intelligence');
     }
+    const variants = new Map<number, number>();
+    for (const o of asNodes(child(spec, 'Overrides')?.VariantOverride)) {
+      const [node] = idList(o.nodeId);
+      const [effect] = idList(o.effectId);
+      if (node !== undefined && effect !== undefined) variants.set(node, effect);
+    }
     const weaponSets = { set1: idList(child(spec, 'WeaponSet1')?.nodes), set2: idList(child(spec, 'WeaponSet2')?.nodes) };
-    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, weaponSets };
+    return { title: str(spec.title) || 'Default', treeVersion: str(spec.treeVersion), nodes: idList(spec.nodes), sockets, attributes, variants, weaponSets };
   });
 
   const itemsNode = child(root, 'Items');
@@ -239,12 +247,17 @@ export function parsePobXml(xml: string): PobFile {
   if (skillSets.length === 0 && skillsNode !== undefined) skillSets = [{ id: '1', title: 'Default', groups: asNodes(skillsNode.Skill).map(groupOf) }];
 
   const configNode = child(root, 'Config');
+  // PoB 0.28 saves custom modifiers as blocks beside the inputs: the enabled ones' text reads as the `customMods` input.
+  const customModsOf = (n: Node): string =>
+    asNodes(n.CustomModifierBlock).filter((b) => str(b.enabled) !== 'false').map((b) => str(b['#text']).trim()).filter(Boolean).join('\n');
   const inputsOf = (n: Node): Map<string, string> => {
     const inputs = new Map<string, string>();
     for (const input of asNodes(n.Input)) {
       const value = input.string ?? input.number ?? input.boolean;
       inputs.set(str(input.name), str(value));
     }
+    const customMods = customModsOf(n);
+    if (customMods !== '') inputs.set(CUSTOM_MODS_INPUT, customMods);
     return inputs;
   };
   // D-517: each input typed as its attribute names it, as PoB's ConfigTab:Load reads it.
@@ -259,6 +272,8 @@ export function parsePobXml(xml: string): PobFile {
       } else if (input.boolean !== undefined) typed.set(name, str(input.boolean) === 'true');
       else if (input.string !== undefined) typed.set(name, str(input.string));
     }
+    const customMods = customModsOf(n);
+    if (customMods !== '') typed.set(CUSTOM_MODS_INPUT, customMods);
     return typed;
   };
   let configSets: PobConfigSet[] = asNodes(configNode?.ConfigSet).map((set) => ({
@@ -365,6 +380,8 @@ export interface ReadBackTree {
   ascendancy: Array<ReadBackNode & { change: 'added' | 'removed' }>;
   jewels: Array<{ socket: number; name: string; removed: string[]; added: string[] }>;
   attributes: Array<ReadBackNode & { from: AttributeName | null; to: AttributeName | null }>;
+  /** The nodes whose chosen option changed, by PoB's effect id; left out when none did. */
+  variants?: Array<ReadBackNode & { from: number | null; to: number | null }>;
 }
 export interface ReadBackConfigChange {
   input: string;
@@ -498,6 +515,10 @@ function compareTree(base: PobFile, edited: PobFile, a: PobSpec, b: PobSpec, nam
     const to = b.attributes.get(id) ?? null;
     if (from !== to) tree.attributes.push({ id, name: name(id), from, to });
   }
+  const variants = b.nodes
+    .filter((id) => before.has(id) && a.variants.get(id) !== b.variants.get(id))
+    .map((id) => ({ id, name: name(id), from: a.variants.get(id) ?? null, to: b.variants.get(id) ?? null }));
+  if (variants.length > 0) tree.variants = variants;
   return tree;
 }
 
@@ -533,7 +554,8 @@ export function changeCounts(l: ReadBackLoadout): { items: number; gems: number;
       l.tree.removed.length +
       l.tree.ascendancy.length +
       l.tree.jewels.reduce((n, j) => n + Math.max(j.removed.length, j.added.length), 0) +
-      l.tree.attributes.length,
+      l.tree.attributes.length +
+      (l.tree.variants?.length ?? 0),
     config: l.config.length,
   };
 }

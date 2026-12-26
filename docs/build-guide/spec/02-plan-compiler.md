@@ -343,6 +343,7 @@ type Stage = {
     ascendancyNodes: number[];
     weaponSetNodes: { set1: number[]; set2: number[] };          // ⊆ nodes, disjoint †
     attributeChoices: { node: number; attribute: 'strength' | 'dexterity' | 'intelligence' }[];  // node ∈ nodes †
+    variantChoices?: { node: number; effectId: number }[];  // PoE2 1.0: the option of a node that offers several; node ∈ nodes ∪ ascendancyNodes
   };
   respec?: { dropped: number[]; goldCost: { value: number; source: SourceTag }; note: string };   // D-144
   items: {

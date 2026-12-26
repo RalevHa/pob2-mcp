@@ -121,8 +121,8 @@
 --     D-382: the stage's skill set is selected before its first calculation, so the groups PoB adds for what the
 --     stage's tree and items grant go into it. PoB's own groups have a `source` and land anywhere in the list
 --     (before the plan's when a calculation runs before the groups are built: the off-hand check), so the plan's
---     groups are found as the groups without one, in order (group_indices). Every group number in the reply is
---     the plan's: the plan's groups first, in plan order, then PoB's own, in PoB's order. D-435: once the stage's
+--     groups are found by the mark build_skills leaves on them, in order (is_plan_group, group_indices). Every group
+--     number in the reply is the plan's: the plan's groups first, in plan order, then PoB's own, in PoB's order. D-435: once the stage's
 --     groups are built and calculated, the list is put in that order (plan_groups_first), so a plan group's PoB index
 --     is its number, the same in every stage, and the build's one main group fits each stage's loadout.
 --     Weapon set 2 (D-426): on a stage that uses it (passives tagged to set 2, an item in a Swap slot, or a skill
@@ -321,6 +321,27 @@ end
 
 local function is_jewel_socket(node)
   return node ~= nil and (node.type == 'Socket' or node.containJewelSocket == true)
+end
+
+-- A node PoB allocates free and off the tree: it links to nothing, so it is in no tree (a 1.0 quest reward).
+local function is_detached(node)
+  return node.isFreeAllocate == true and #(node.linkedId or {}) == 0
+end
+
+local function has_option(node, effectId)
+  for _, option in ipairs(node.options or {}) do
+    if option.effectId == effectId then return true end
+  end
+  return false
+end
+
+-- A node's options for a defect: `<effect id> <name> (<its stats>)`, since two options can share a name.
+local function options_text(node)
+  local out = {}
+  for i, option in ipairs(node.options or {}) do
+    out[i] = ('%s %s (%s)'):format(tostring(option.effectId), tostring(option.name), table.concat(option.stats or option.sd or {}, ', '))
+  end
+  return table.concat(out, '; ')
 end
 
 -- The node ids reachable from `seeds` through listed nodes whose mode `allow` accepts.
@@ -578,13 +599,14 @@ local function jewel_starts(tree, jewels, connected)
 end
 
 -- The tree defects of one stage. `st.nodes`, `st.ascendancyNodes`, `st.weaponSets{set1, set2}` and
--- `st.attributeChoices[{node, attribute}]` as the plan has them (C-31); `jewels` the stage's tree jewels as
--- parse_jewels reads them. Returns the stage's trees for V1's `tree-shape` (D-360; `tree_shape`), or nil without a
+-- `st.attributeChoices[{node, attribute}]` and `st.variantChoices[{node, effectId}]` as the plan has them (C-31);
+-- `jewels` the stage's tree jewels as parse_jewels reads them. Returns the stage's trees for V1's `tree-shape` (D-360; `tree_shape`), or nil without a
 -- resolved roll. B3 (amendment 12 §15): a listed node a radius jewel frees (radius_nodes), or a jewel socket a jewel on a
 -- connected socket grants (granted_sockets: Voices' Sinister sockets), needs no path; a stage lists every socket its jewels
 -- grant, since PoB allocates them all. D-463 (amendment 13 §4): a socketed Split Personality whose socket the stage reaches
 -- from the class and ascendancy starts opens the start its variant names: that start joins the seeds, and the stage's
--- `starts` (jewel_starts).
+-- `starts` (jewel_starts). PoE2 1.0: a node PoB allocates free (`isFreeAllocate`: a quest reward, off the tree and linked
+-- to nothing) needs no path either (PassiveSpec:BuildAllDependsAndPaths), and no tree holds one.
 local function check_tree(tree, roll, st, defect, jewels)
   local nodes = tree.nodes
   local mode = {}
@@ -599,7 +621,7 @@ local function check_tree(tree, roll, st, defect, jewels)
     else
       mode[id] = 0
       listed[#listed + 1] = id
-      mainIds[#mainIds + 1] = id
+      if not is_detached(node) then mainIds[#mainIds + 1] = id end
     end
   end
   for _, id in ipairs(list(st.ascendancyNodes)) do
@@ -611,7 +633,7 @@ local function check_tree(tree, roll, st, defect, jewels)
     else
       mode[id] = 0
       listed[#listed + 1] = id
-      ascIds[#ascIds + 1] = id
+      if not is_detached(node) then ascIds[#ascIds + 1] = id end
     end
   end
   local tagged = {}
@@ -647,6 +669,23 @@ local function check_tree(tree, roll, st, defect, jewels)
     if node.isAttribute and not chosen[id] then
       defect(('attribute node %d has no attribute choice: PoB gives an allocated attribute node no stat until '
         .. 'one is chosen (tree.attributeChoices)'):format(id))
+    end
+  end
+  local picked = {}
+  for _, choice in ipairs(list(st.variantChoices)) do
+    local node = nodes[choice.node]
+    picked[choice.node] = true
+    if node and not node.isMultipleChoiceVariant then
+      defect(('node %d (%s) has a variant choice but offers no options'):format(choice.node, tostring(node.dn)))
+    elseif node and not has_option(node, choice.effectId) then
+      defect(('node %d (%s) has no option %s: choose %s'):format(choice.node, tostring(node.dn), tostring(choice.effectId),
+        options_text(node)))
+    end
+  end
+  for _, id in ipairs(listed) do
+    if nodes[id].isMultipleChoiceVariant and not picked[id] then
+      defect(('node %d (%s) has no variant choice: PoB leaves out its options\' stats until one is chosen '
+        .. '(tree.variantChoices, by effectId): %s'):format(id, tostring(nodes[id].dn), options_text(nodes[id])))
     end
   end
   -- D-383: a node whose unlock constraint names a node the stage doesn't list is locked: PoB unlocks it only
@@ -702,7 +741,7 @@ local function check_tree(tree, roll, st, defect, jewels)
   table.sort(listed)
   for _, id in ipairs(listed) do
     local m = mode[id]
-    if not reached[m][id] and not freed[id] and granted[id] == nil then
+    if not reached[m][id] and not freed[id] and granted[id] == nil and not nodes[id].isFreeAllocate then
       local how = m == 0 and 'through untagged nodes'
         or ('through untagged nodes and nodes tagged weapon set ' .. m)
       defect(('node %d (%s)%s is not connected to its start %s%s'):format(id, tostring(nodes[id].dn),
@@ -1742,14 +1781,15 @@ local function stage_set(setType, ref, first, extra)
   return res.targetId, true
 end
 
--- Weapon-set tags and attribute choices as set_tree takes them: node id (as a string key) -> value.
+-- Weapon-set tags, attribute choices and variant choices as set_tree takes them: node id (as a string key) -> value.
 local function tree_state(st)
-  local weaponSets, choices = {}, {}
+  local weaponSets, choices, variants = {}, {}, {}
   for set, name in ipairs(SET_NAMES) do
     for _, id in ipairs(list(st.weaponSets and st.weaponSets[name])) do weaponSets[tostring(id)] = set end
   end
   for _, c in ipairs(list(st.attributeChoices)) do choices[tostring(c.node)] = c.attribute end
-  return weaponSets, choices
+  for _, c in ipairs(list(st.variantChoices)) do variants[tostring(c.node)] = c.effectId end
+  return weaponSets, choices, variants
 end
 
 local function build_tree(st)
@@ -1766,7 +1806,7 @@ local function build_tree(st)
   local nodes = {}
   for _, id in ipairs(list(st.nodes)) do nodes[#nodes + 1] = id end
   for _, id in ipairs(list(st.ascendancyNodes)) do nodes[#nodes + 1] = id end
-  local weaponSets, choices = tree_state(st)
+  local weaponSets, choices, variants = tree_state(st)
   -- B3 (amendment 12 §15): the tree jewels go in first, into the new spec's sockets (the slot writes spec.jewels), so
   -- the import keeps the nodes a radius jewel frees: PoB prunes an unconnected node unless a jewel already socketed
   -- holds it (Classes/PassiveSpec.lua:1870-1910), and set_tree's dry run reads the spec's jewels.
@@ -1787,7 +1827,7 @@ local function build_tree(st)
   must('importing the tree', BuildOps.set_tree({
     classId = spec.curClassId, ascendClassId = spec.curAscendClassId,
     secondaryAscendClassId = spec.curSecondaryAscendClassId or 0, nodes = imported, treeVersion = spec.treeVersion,
-    weaponSets = weaponSets, attributeChoices = choices,
+    weaponSets = weaponSets, attributeChoices = choices, variantChoices = variants,
   }))
   return specId
 end
@@ -1891,6 +1931,7 @@ local function build_skills(st, fresh)
       label = group.label, enabled = group.enabled ~= false, includeInFullDPS = group.includeInFullDPS == true,
       groupCount = group.groupCount, slot = slot,
     }))
+    build.skillsTab.socketGroupList[created.index].planGroup = true
     for _, gem in ipairs(list(group.gems)) do
       local captured = beast ~= nil and is_companion_gem(BuildOps.resolve_gem(gem.name))
       local added = must(('adding gem "%s" to group %d'):format(tostring(gem.name), gi), BuildOps.add_gem({
@@ -1916,7 +1957,14 @@ local function build_skills(st, fresh)
   end
 end
 
--- D-382: the plan's groups in the active skill set are its groups without a `source`, in order. PoB's own groups
+-- Whether the plan wrote this group. PoB 0.28 merges a plan group for a skill an item or the tree grants into its own
+-- group and gives it a `source` (Modules/CalcSetup.lua:2026-2115), so a `source` alone doesn't make a group PoB's:
+-- build_skills marks the ones it creates, and in a loaded file a granted group with a support is the player's (PG-108).
+local function is_plan_group(group)
+  return group.planGroup == true or not group.source or #(group.gemList or {}) > 1
+end
+
+-- D-382: the plan's groups in the active skill set (is_plan_group), in order. PoB's own groups
 -- (a skill the tree or an item grants, Thorns, monster explosions) have one, and a MAIN-mode calculation adds them
 -- at the end of the list and removes stale ones (vendor Modules/CalcSetup.lua:1501-1663), so they come before the
 -- plan's groups when a calculation runs before those are built. Returns PoB's index of each plan group, and each
@@ -1924,11 +1972,11 @@ end
 local function group_indices()
   local pob, number, own = {}, {}, {}
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if group.source then
-      own[#own + 1] = i
-    else
+    if is_plan_group(group) then
       pob[#pob + 1] = i
       number[i] = #pob
+    else
+      own[#own + 1] = i
     end
   end
   for k, i in ipairs(own) do number[i] = #pob + k end
@@ -1949,7 +1997,7 @@ local function plan_groups_first()
   if type(groups) ~= 'table' then return end
   local plan, own = {}, {}
   for _, group in ipairs(groups) do
-    if group.source then own[#own + 1] = group else plan[#plan + 1] = group end
+    if is_plan_group(group) then plan[#plan + 1] = group else own[#own + 1] = group end
   end
   for i, group in ipairs(plan) do groups[i] = group end
   for k, group in ipairs(own) do groups[#plan + k] = group end
@@ -2005,7 +2053,7 @@ local function select_main(st)
   end
 end
 
--- PoB's text option that holds custom modifiers, one per line (Modules/ConfigOptions.lua:2279).
+-- The text option BuildOps gives PoB's custom modifier blocks, one modifier per line (its write_config_input).
 local CUSTOM_MODS = 'customMods'
 
 -- The stage's custom modifier lines as PoB's customMods text: one line per entry, in order; nil for none. D-469
@@ -2032,7 +2080,7 @@ local function write_file_config(st)
   local ct = build.configTab
   local cs = ct.configSets[ct.activeConfigSetId]
   if not cs then fail('writing the file\'s configuration needs the stage\'s config set') end
-  for name, value in pairs(fileConfig) do cs.input[tostring(name)] = value end
+  for name, value in pairs(fileConfig) do BuildOps.write_config_input(cs, tostring(name), value) end
   ct:BuildModList()
 end
 
@@ -2816,7 +2864,7 @@ local function companion_measure(st)
   local env = build.calcsTab and build.calcsTab.mainEnv
   local _, number = group_indices()
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if not group.source and number[i] then
+    if is_plan_group(group) and number[i] then
       for k, skill in ipairs(group.displaySkillList or {}) do
         local effect = skill.activeEffect
         local ge = effect and effect.grantedEffect
@@ -2856,7 +2904,7 @@ local function stage_spirit(st, output)
   local _, number = group_indices()
   local buffs = {}
   for i, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    if not group.source and number[i] then
+    if is_plan_group(group) and number[i] then
       for k, skill in ipairs(group.displaySkillList or {}) do
         local effect = skill.activeEffect
         local measured = nil
@@ -3298,7 +3346,7 @@ function M.compile_stage(st)
     -- The custom modifiers' option too (D-293), so the saved file is checked for it like a listed option.
     if custom_mods_text(st) ~= nil then stored[#stored + 1] = CUSTOM_MODS end
     for _, option in ipairs(stored) do
-      local v = cs and cs.input[option]
+      local v = cs and BuildOps.config_input(cs, option)
       if type(v) == 'boolean' or type(v) == 'string' or finite(v) then
         configInputs[option] = v
         configSurvivesDrop[option] = survives_drop(cs, option, v)

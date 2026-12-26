@@ -286,24 +286,38 @@ const CONTENT_OF: Record<ContentKind, (s: Stage) => Stage['items'] | Stage['skil
  * companion, the beast its Tame Beast gem summons (`beastOf` the stage, its resolved monster id; else its species), so
  * stages naming different beasts, or one and none, never share a skill set. WU-102 (PG-74): on a stage with a group on
  * a weapon set, it includes each group's weapon slot (`slotsOf`, the compiler's pick from the stage's items), so stages
- * whose items put a group in different slots never share one; a stage with none keeps its key as before.
+ * whose items put a group in different slots never share one; a stage with none keeps its key as before. PoB 0.28 ties a
+ * group for a skill an item grants to that item, and drops it with its supports beside another one, so a stage with such
+ * a group (`copiesItemSkill`) shares its skill set only with stages that share its item set.
  */
 function groupingKey(
   kind: ContentKind,
   stage: Stage,
   beastOf?: (stageId: string) => string | undefined,
   slotsOf?: (stage: Stage) => (string | null)[],
+  grantsOf?: (stage: Stage) => WeaponGrants | undefined,
 ): string {
   if (kind === 'item') return stableText(setContent(stage).items);
   if (kind !== 'skill') return stableText(CONTENT_OF[kind](stage));
   const skills = setContent(stage).skills;
   const onSet = slotsOf !== undefined && stage.skills.groups.some((g) => g.weaponSet !== undefined);
-  if (stage.companion === undefined && !onSet) return stableText(skills);
+  const onItem = copiesItemSkill(stage, grantsOf?.(stage));
+  if (stage.companion === undefined && !onSet && !onItem) return stableText(skills);
   return stableText({
     ...skills,
     ...(stage.companion !== undefined ? { companion: beastOf?.(stage.id) ?? stage.companion.species } : {}),
     ...(onSet ? { slots: slotsOf!(stage) } : {}),
+    ...(onItem ? { items: setContent(stage).items } : {}),
   });
+}
+
+/** Whether one of the stage's groups is for a skill its items grant: by an item's own line, or a weapon base's (`grants`). */
+function copiesItemSkill(stage: Pick<Stage, 'items' | 'skills'>, grants: WeaponGrants = {}): boolean {
+  const granted = new Set(Object.values(grants).flat());
+  for (const { text } of slotTexts(stage)) {
+    for (const m of text.matchAll(/Grants Skill: (?:Level \d+ )?(.+)$/gm)) granted.add(m[1].trim());
+  }
+  return stage.skills.groups.some((g) => granted.has(g.gems[0]?.name ?? ''));
 }
 
 /**
@@ -364,6 +378,7 @@ export function groupSets(
   stages: readonly Stage[],
   beastOf?: (stageId: string) => string | undefined,
   slotsOf?: (stage: Stage) => (string | null)[],
+  grantsOf?: (stage: Stage) => WeaponGrants | undefined,
 ): Record<ContentKind, { groups: SetGroup[]; groupOf: Map<string, number> }> {
   const out = {} as Record<ContentKind, { groups: SetGroup[]; groupOf: Map<string, number> }>;
   for (const kind of CONTENT_KINDS) {
@@ -371,7 +386,7 @@ export function groupSets(
     const groups: { kind: ContentKind; first: Stage; stageIds: string[] }[] = [];
     const groupOf = new Map<string, number>();
     for (const stage of stages) {
-      const key = groupingKey(kind, stage, beastOf, slotsOf);
+      const key = groupingKey(kind, stage, beastOf, slotsOf, grantsOf);
       let index = byKey.get(key);
       if (index === undefined) {
         index = groups.length;
@@ -640,6 +655,7 @@ export function checkStageOf(stage: Stage, companion?: CompanionPlan, planIndex?
     ascendancyNodes: stage.tree.ascendancyNodes,
     weaponSets: { set1: stage.tree.weaponSetNodes.set1, set2: stage.tree.weaponSetNodes.set2 },
     attributeChoices: stage.tree.attributeChoices,
+    variantChoices: stage.tree.variantChoices ?? [],
     jewels: stage.items.treeJewels,
     items: slotTexts(stage),
     groups: stage.skills.groups.map((g) => ({
@@ -1190,6 +1206,7 @@ export function stageParams(
     ascendancyNodes: stage.tree.ascendancyNodes,
     weaponSets: { set1: stage.tree.weaponSetNodes.set1, set2: stage.tree.weaponSetNodes.set2 },
     attributeChoices: stage.tree.attributeChoices,
+    variantChoices: stage.tree.variantChoices ?? [],
     jewels: stage.items.treeJewels,
     itemSet: refs.item,
     // In PoB's slot order, so a main hand is in place before the off-hand is checked against it, and a set-1 slot before
@@ -1454,7 +1471,7 @@ export async function compilePlan(env: CompilerEnv, request: CompileRequest): Pr
   // WU-102 (PG-74): each stage's weapon slots whose item grants a skill, which pick a group's weapon-set slot.
   const grantsOf = new Map<string, Record<string, string[]>>();
   for (const g of check.weaponGrants) grantsOf.set(g.stage, { ...grantsOf.get(g.stage), [g.slot]: [...g.skills] });
-  const grouped = groupSets(compiled, (id) => companionChecks.get(id)?.id, (s) => groupSlots(s, grantsOf.get(s.id)));
+  const grouped = groupSets(compiled, (id) => companionChecks.get(id)?.id, (s) => groupSlots(s, grantsOf.get(s.id)), (s) => grantsOf.get(s.id));
 
   // 6. A new build replaces the engine's build (D-210).
   await ctx.newBuild({ className: plan.roll.className, ascendancy: plan.roll.ascendancy });

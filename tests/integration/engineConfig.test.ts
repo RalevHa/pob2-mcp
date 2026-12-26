@@ -110,7 +110,8 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
       const notScalar = [...lines].filter(([, v]) => !SCALAR_VALUE.test(v));
       expect(notScalar).toEqual([]);
 
-      // The keys are exactly PoB2's own config options (Modules/ConfigOptions, as ConfigTab loads them).
+      // The keys are exactly PoB2's own config options (Modules/ConfigOptions, as ConfigTab loads them), and `customMods`,
+      // which PoB 0.28 keeps as blocks beside its options.
       const pobKeys = await luaQuery<string[]>(`
         local seen, keys = {}, {}
         for _, varData in ipairs(LoadModule('Modules/ConfigOptions')) do
@@ -119,7 +120,7 @@ engineDescribe('engine ops: config and presets on the golden build (WU-12)', () 
         table.sort(keys)
         return keys`);
       expect(pobKeys.length).toBeGreaterThan(400);
-      expect([...lines.keys()].sort()).toEqual([...pobKeys].sort());
+      expect([...lines.keys()].sort()).toEqual([...pobKeys, 'customMods'].sort());
 
       // Each option the build sets shows PoB's own value; the others are marked (default).
       const input = await engineInput();

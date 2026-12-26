@@ -273,6 +273,9 @@ const treeSchema = z
     attributeChoices: z.array(
       z.object({ node: nodeId, attribute: z.enum(['strength', 'dexterity', 'intelligence']) }).strict(),
     ),
+    // PoE2 1.0: the option picked on each node that offers several (a quest reward, an ascendancy passive), by PoB's
+    // effect id: two options of one node can share a name.
+    variantChoices: z.array(z.object({ node: nodeId, effectId: z.number().int().positive() }).strict()).optional(),
     needs: z.array(needSchema).optional(),
     // D-438 (schema 7): the stats that scale the stage, one short line.
     scales: text('scales').optional(),
@@ -303,6 +306,14 @@ const treeSchema = z
     });
     tree.attributeChoices.forEach((c, i) => {
       if (!nodes.has(c.node)) issue(ctx, ['attributeChoices', i, 'node'], `node ${c.node} isn't in tree.nodes`);
+    });
+    const chosen = new Set<number>();
+    (tree.variantChoices ?? []).forEach((c, i) => {
+      if (!nodes.has(c.node) && !tree.ascendancyNodes.includes(c.node)) {
+        issue(ctx, ['variantChoices', i, 'node'], `node ${c.node} isn't in tree.nodes or tree.ascendancyNodes`);
+      }
+      if (chosen.has(c.node)) issue(ctx, ['variantChoices', i, 'node'], `node ${c.node} has a choice already`);
+      chosen.add(c.node);
     });
     // D-490: an excluded node is one the tree search may never add, so the stage's tree doesn't hold it (node power
     // refuses a call whose exclude list names an allocated node).

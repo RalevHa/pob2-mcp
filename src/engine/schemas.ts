@@ -2077,6 +2077,8 @@ export interface CompileCheckStage {
   ascendancyNodes: number[];
   weaponSets: { set1: number[]; set2: number[] };
   attributeChoices: Array<{ node: number; attribute: AttributeChoice }>;
+  /** The option picked on each node that offers several, by PoB's effect id. */
+  variantChoices?: Array<{ node: number; effectId: number }>;
   /** D-519 (WU-161): an `owned` jewel (a read plan's) PoB says is no longer obtainable is measured, not refused. */
   jewels: Array<{ node: number; text: string; owned?: boolean }>;
   /**
@@ -2132,6 +2134,8 @@ export interface CompileStageParams {
   ascendancyNodes: number[];
   weaponSets: { set1: number[]; set2: number[] };
   attributeChoices: Array<{ node: number; attribute: AttributeChoice }>;
+  /** The option picked on each node that offers several, by PoB's effect id. */
+  variantChoices?: Array<{ node: number; effectId: number }>;
   /** D-519 (WU-161): an `owned` jewel keeps its text's quality. */
   jewels: Array<{ node: number; text: string; owned?: boolean }>;
   itemSet: StageSetRef;
@@ -2390,6 +2394,8 @@ export interface ActionParamsMap {
     treeVersion?: string;
     weaponSets?: Record<string, 1 | 2>;
     attributeChoices?: Record<string, AttributeChoice>;
+    /** Node id → the effect id of the option picked on it; applied over the kept choices, as `attributeChoices` is. */
+    variantChoices?: Record<string, number>;
   };
   /** `validateOnly`: parse the text and check the slot, change nothing (the reply's `id` is 0). */
   add_item_text: { text: string; slotName?: string; noAutoEquip?: boolean; validateOnly?: boolean };

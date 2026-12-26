@@ -1113,6 +1113,9 @@ rule may require an optional key in some cases.
 | `stages[].tree.attributeChoices` | object[] | yes | The attribute picked on each `+5 to any Attribute` node | C-31 |
 | `stages[].tree.attributeChoices[].node` | integer | yes | In `tree.nodes` | C-31 |
 | `stages[].tree.attributeChoices[].attribute` | `strength`, `dexterity` or `intelligence` | yes | The attribute the node grants | C-31 |
+| `stages[].tree.variantChoices` | object[] | no | The option picked on each node that offers several (PoE2 1.0: a quest reward, an ascendancy passive) | C-31 |
+| `stages[].tree.variantChoices[].node` | integer | yes | In `tree.nodes` or `tree.ascendancyNodes` | C-31 |
+| `stages[].tree.variantChoices[].effectId` | integer | yes | PoB's effect id of the option; a plan without one is refused with the node's options and their ids | C-31 |
 | `stages[].tree.needs` | object[] | no | What the tree keeps whatever node power says: sustain, an attribute a gem needs, area for clear, a boss-only gain, a node that grants the skill (see a tree's needs above). Schema version 6 | D-418 |
 | `stages[].tree.needs[].nodes` | integer[] | yes | At least one. The nodes the need keeps, each in `tree.nodes` (error at `nodes[k]`) | D-418 |
 | `stages[].tree.needs[].stat` | string | no | Non-empty. The node power stat that measures the need, by PoB's id (`ManaRegen`), when PoB has one | D-418 |

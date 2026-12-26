@@ -357,7 +357,9 @@ export class BuildService {
     }
 
     // Parse custom mods
-    const customMods = this.getStringInput(allInputs, 'customMods');
+    const blocks = [activeConfigSet.CustomModifierBlock ?? []].flat();
+    const customMods = blocks.filter((b) => b.enabled !== 'false').map((b) => String(b['#text'] ?? '')).filter(Boolean).join('\n')
+      || this.getStringInput(allInputs, 'customMods');
 
     // Parse enemy settings
     const enemySettings: ParsedConfiguration['enemySettings'] = {
