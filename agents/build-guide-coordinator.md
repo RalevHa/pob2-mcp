@@ -69,7 +69,7 @@ inputs; it never contradicts the header. A root-relative path in a reference you
   the currency exchange doesn't sell, `mcp__pob2__search_trade_items`, `mcp__pob2__search_stats` or
   `mcp__pob2__find_upgrades`, and every such price still to make is `unavailable`;
   `mcp__pob2__find_upgrades {slot, link_only: true}` alone stays allowed, since it sends no request (D-483: PoB's
-  ranking of the slot's affixes and the `?q=` link). **D1-tree makes no trade call** (D-490), stop or no stop: no
+  ranking of the slot's affixes and the search link). **D1-tree makes no trade call** (D-490), stop or no stop: no
   price tool at all, its rare jewels written at their best tier allowed and left `not priced yet` for D1-finish.
   `mcp__pob2__trade_query_options` sends no trade request, and `mcp__pob2__get_item_price` for an item the currency
   exchange sells (a rune, soul core, idol, Distilled Emotion, lineage support gem, …) reads poe.ninja's exchange

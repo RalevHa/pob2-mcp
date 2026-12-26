@@ -93,9 +93,10 @@ function readBases(src: string): { bases: Map<string, BaseInfo>; doubleDefined: 
   const counts = new Map<string, number>();
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.lua')).sort()) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    for (const m of text.matchAll(/^itemBases\["((?:[^"\\]|\\.)*)"\] = \{\n([\s\S]*?)^\}/gm)) {
-      const name = m[1].replace(/\\(.)/g, '$1');
-      const body = m[2];
+    for (const m of text.matchAll(/^itemBases\["(?:[^"\\]|\\.)*"\] = \{\n([\s\S]*?)^\}/gm)) {
+      const body = m[1];
+      const name = luaString(body, 'name', '\\t');
+      if (name === undefined) continue;
       const buff = /^\t(?:flask|charm) = \{.*\bbuff = \{([^}]*)\}/m.exec(body);
       bases.set(name, {
         name,

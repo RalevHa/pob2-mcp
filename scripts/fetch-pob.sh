@@ -23,7 +23,10 @@ URL=$(pin repo)
 # TAG_IS_COMMIT=1 the tag itself must point at <commit>: a partial clone fetches any other commit on demand, so the
 # checkout alone would succeed on a commit that isn't the tag's.
 clone_tag() {
-  GIT_TERMINAL_PROMPT=0 git -c advice.detachedHead=false clone --quiet --filter=blob:none --no-checkout --depth 1 --branch "$1" "$URL" "$3"
+  local ref=(--branch "$1")
+  # PoB can release before it pushes the tag. The pin's commit is checked below, so the default branch will do.
+  if [ "${TAG_IS_COMMIT:-0}" != 1 ] && ! GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code "$URL" "refs/tags/$1" >/dev/null; then ref=(); fi
+  GIT_TERMINAL_PROMPT=0 git -c advice.detachedHead=false clone --quiet --filter=blob:none --no-checkout --depth 1 "${ref[@]}" "$URL" "$3"
   if [ "${TAG_IS_COMMIT:-0}" = 1 ] && [ "$(git -C "$3" rev-parse HEAD)" != "$2" ]; then
     echo "fetch-pob: $1 is at $(git -C "$3" rev-parse HEAD), not $2" >&2
     return 1

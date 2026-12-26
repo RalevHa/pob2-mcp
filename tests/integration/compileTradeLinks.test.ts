@@ -12,6 +12,7 @@
  *   fixture moved to schema 10 with a spec on `b`'s Body Armour price (validated against `validatePlan`), whose link
  *   requires the spec's 3 most important must-haves, and a spec PoB refuses, which names its stage and slot.
  */
+import { decodeTradeLink } from '../helpers/tradeLink';
 import fs from 'fs';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
@@ -37,7 +38,7 @@ const PLAN = JSON.parse(fs.readFileSync(TITAN, 'utf8')) as {
   prices: unknown[];
 };
 const ENGINE_TIMEOUT = 300_000;
-const LINK_PREFIX = 'https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites?q=';
+const LINK_PREFIX = 'https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/';
 
 const isRare = (text: string | undefined) => /^Rarity: rare$/i.test((text ?? '').split('\n')[0].trim());
 
@@ -100,7 +101,7 @@ function specPlan(weights: Array<{ stat: string; weight: number; why?: string }>
   return plan;
 }
 
-const decode = (url: string): TradeQueryBody => JSON.parse(decodeURIComponent(url.slice(LINK_PREFIX.length))) as TradeQueryBody;
+const decode = (url: string): TradeQueryBody => decodeTradeLink(url) as unknown as TradeQueryBody;
 
 describe('AC-K85: a link takes its spec from the rare\'s price entry (D-488)', () => {
   const prices = [

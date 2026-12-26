@@ -165,7 +165,7 @@ describe('D-53: the output budget', () => {
     expect(full).toBeGreaterThan(0);
     expect(full).toBeLessThan(20);
     // each compact line ends with its Buy (D-90): here, the exact-item link
-    expect((text.match(/· seller seller-id\d+ · Buy: https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Forbidden%20Rites\?q=\S+$/gm) ?? []).length).toBe(20 - full);
+    expect((text.match(/· seller seller-id\d+ · Buy: https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Forbidden%20Rites\/\S+$/gm) ?? []).length).toBe(20 - full);
     expect(text).toContain(`${20 - full} listings are shown compactly`);
   });
 

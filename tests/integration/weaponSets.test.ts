@@ -10,7 +10,7 @@
  *   100 Spirit, `Data/Bases/sceptre.lua`), a Slim Mace and a Splintered Tower Shield in set 2 (no Spirit), and Herald
  *   of Ash at level 1, which reserves 30 Spirit (`Data/Skills/act_str.lua`) on both sets, since a plan's group follows
  *   no slot. So set 1 holds its Spirit, set 2 doesn't.
- * Every expected value comes from PoB itself (its own weapon swap: the item set's `useSecondWeaponSet` and a rebuild,
+ * Every expected value comes from PoB itself (its own weapon swap: the item set's `weaponSet` and a rebuild,
  * as the items tab's swap button does, `Classes/ItemsTab.lua:292-330`; Lua queries of the loaded specs), from the
  * game data, or from a second compile; never from the tool's own output.
  *
@@ -77,7 +77,7 @@ engineDescribe('WU-101: weapon set 2 measured, Spirit on both sets, and pool mov
 
   /**
    * PoB's own figures and warning lines for a loadout at level 14, with weapon set 1 and with weapon set 2 active, as
-   * its swap button sets them (the item set's useSecondWeaponSet, then a rebuild on an empty skill cache).
+   * its swap button sets them (the item set's weaponSet, then a rebuild on an empty skill cache).
    */
   async function pobSets(loadout: string): Promise<{ one: Json; two: Json; warnings: { one: string[]; two: string[] } }> {
     return lua(`
@@ -87,10 +87,10 @@ engineDescribe('WU-101: weapon set 2 measured, Spirit on both sets, and pool mov
       build.characterLevelAutoMode = false
       build.configTab:BuildModList()
       local set = build.itemsTab.activeItemSet
-      local prior = set.useSecondWeaponSet
+      local prior = set.weaponSet
       local warnings = {}
       local function measure(two, key)
-        set.useSecondWeaponSet = two
+        set.weaponSet = two and 2 or 1
         wipeGlobalCache()
         build.buildFlag = true
         build.calcsTab:BuildOutput()
@@ -109,7 +109,7 @@ engineDescribe('WU-101: weapon set 2 measured, Spirit on both sets, and pool mov
       end
       local two = measure(true, 'two')
       local one = measure(false, 'one')
-      set.useSecondWeaponSet = prior
+      set.weaponSet = prior
       return { one = one, two = two, warnings = warnings }`);
   }
 

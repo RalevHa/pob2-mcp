@@ -1220,8 +1220,8 @@ end
 
 -- An item base or unique named `wanted` (lowercase); `itemType` ('Flask', 'Charm') keeps only that type.
 local function item_exists(wanted, itemType)
-  for baseName, base in pairs(game_data().itemBases or {}) do
-    if lower(baseName) == wanted and (not itemType or base.type == itemType) then return true end
+  for _, base in pairs(game_data().itemBases or {}) do
+    if lower(base.name) == wanted and (not itemType or base.type == itemType) then return true end
   end
   local db = main and main.uniqueDB and main.uniqueDB.list or {}
   for key, item in pairs(db) do
@@ -2920,16 +2920,14 @@ end
 
 -- D-426: whether the stage uses weapon set 2: passives tagged to it, an item in a Swap slot, or a skill group
 -- socketed in one (PoB's own group for a Swap item's skill, or a plan group on weapon set 2, which build_skills
--- sockets in `Weapon 1 Swap`: a group follows a set only through its slot, Modules/CalcSetup.lua:1729).
+-- ties to it: a group follows a set through its set1..set3 flags).
 local function uses_set_two(st)
   if #list(st.weaponSets and st.weaponSets.set2) > 0 then return true end
   for _, it in ipairs(list(st.items)) do
     if tostring(it.slot):match(' Swap$') then return true end
   end
-  local slots = build.itemsTab.slots
   for _, group in ipairs(build.skillsTab.socketGroupList or {}) do
-    local slot = group.slot and slots[group.slot]
-    if slot and slot.weaponSet == 2 then return true end
+    if group.set1 == false and group.set2 ~= false then return true end
   end
   return false
 end
@@ -2946,7 +2944,7 @@ local function measure_set_two(fields)
   local itemsTab = build.itemsTab
   local itemSet = itemsTab.activeItemSet
   local flags = itemsTab.lastWeaponFlagState
-  itemSet.useSecondWeaponSet = true
+  itemSet.weaponSet = 2
   itemsTab.lastWeaponFlagState = nil
   local ok, outputs, skills, meta = pcall(function()
     local output, err = rebuild()
@@ -2954,7 +2952,7 @@ local function measure_set_two(fields)
     local breakdown, _, _, metas = skill_outputs(fields)
     return map, breakdown, metas
   end)
-  itemSet.useSecondWeaponSet = false
+  itemSet.weaponSet = 1
   itemsTab.lastWeaponFlagState = flags
   if not ok then error(outputs, 0) end
   return outputs, skills, meta
@@ -2975,14 +2973,14 @@ local function with_config(what, options, fn)
   end
   local itemsTab = build.itemsTab
   local itemSet = itemsTab.activeItemSet
-  local priorSet = itemSet.useSecondWeaponSet
+  local priorSet = itemSet.weaponSet
   local flags = itemsTab.lastWeaponFlagState
   local ok, res = pcall(function()
     for _, option in ipairs(names) do cs.input[option] = options[option] end
     ct:BuildModList()
     return fn(cs)
   end)
-  itemSet.useSecondWeaponSet = priorSet
+  itemSet.weaponSet = priorSet
   itemsTab.lastWeaponFlagState = flags
   for _, option in ipairs(names) do cs.input[option] = prior[option] end
   ct:BuildModList()
@@ -3011,7 +3009,7 @@ local function measure_groups(st, nums, fields)
   local out, _, _, metas = skill_outputs(fields, own)
   if anyTwo then
     local itemsTab = build.itemsTab
-    itemsTab.activeItemSet.useSecondWeaponSet = true
+    itemsTab.activeItemSet.weaponSet = 2
     itemsTab.lastWeaponFlagState = nil
     rebuild()
     local out2, _, _, metas2 = skill_outputs(fields, two)
@@ -3203,13 +3201,13 @@ local function measure_switches(st)
     end
     local priorOn = on.enabled
     local itemSet = itemsTab.activeItemSet
-    local priorSet, flags = itemSet.useSecondWeaponSet, itemsTab.lastWeaponFlagState
+    local priorSet, flags = itemSet.weaponSet, itemsTab.lastWeaponFlagState
     local set = tonumber(sw.set) == 2 and 2 or 1
     local ok, res = pcall(function()
       on.enabled = true
       for _, g in ipairs(offs) do g.enabled = false end
-      if (set == 2) ~= (priorSet == true) then
-        itemSet.useSecondWeaponSet = set == 2
+      if set ~= priorSet then
+        itemSet.weaponSet = set
         itemsTab.lastWeaponFlagState = nil
       end
       local output = must(('measuring switched group %s'):format(tostring(sw.group)), rebuild())
@@ -3224,7 +3222,7 @@ local function measure_switches(st)
     end)
     on.enabled = priorOn
     for k, g in ipairs(offs) do g.enabled = priorOffs[k] end
-    itemSet.useSecondWeaponSet = priorSet
+    itemSet.weaponSet = priorSet
     itemsTab.lastWeaponFlagState = flags
     rebuild()
     if not ok then error(res, 0) end

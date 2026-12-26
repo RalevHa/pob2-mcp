@@ -680,7 +680,6 @@ export const tradeQuerySchema = z
       })
       .passthrough(),
     sort: luaMap(z.string()),
-    engine: z.string(),
   })
   .passthrough();
 export type TradeQuery = z.infer<typeof tradeQuerySchema>;
@@ -1935,7 +1934,7 @@ export type PowerSwap = z.infer<typeof powerSwapSchema>;
  */
 export const powerPoolSchema = z
   .object({
-    set: z.union([z.literal(1), z.literal(2)]),
+    set: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     nodes: z.number().int(),
     stats: luaArray(powerStatSchema).optional(),
     /** D-467: with `poolGroups`, the plan group the pool ranks by (its figure on the boss config) and its label. */
@@ -1995,7 +1994,7 @@ const powerResultSchema = z
     /** D-439: with `free`, the nodes named, as they are allocated. */
     freeNodes: luaArray(powerNodeSchema).optional(),
     /** D-467: with `free` on nodes of one weapon set, that set (a pool move), its own stats and the group it ranks by. */
-    freePool: z.union([z.literal(1), z.literal(2)]).optional(),
+    freePool: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
     freeStats: luaArray(powerStatSchema).optional(),
     freeGroup: z.object({ group: z.number().int(), label: z.string() }).passthrough().optional(),
     freeTargets: powerTargetsSchema.optional(),

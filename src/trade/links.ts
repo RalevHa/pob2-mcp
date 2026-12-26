@@ -1,11 +1,14 @@
+import { gzipSync } from 'node:zlib';
+
 /**
  * Trade-site links (D-39).
  *
  * - **League encoding:** `encodeURIComponent(league)`, so a space is `%20`. That is what PoB's
  *   `buildUrl` effectively does (its trailing `gsub(" ", "+")` never matches after the percent-encoding).
  * - **Search link:** `https://www.pathofexile.com/trade2/search/poe2/<league>/<search id>`.
- * - **Query link** (the fallback link, FR-T7): the same path with `?q=<encodeURIComponent(JSON.stringify(query))>`,
- *   which the trade site runs as a fresh search when the browser is logged in.
+ * - **Query link** (the fallback link, FR-T7): the search's filters, gzipped and base64url-encoded, in the search
+ *   id's place, as PoB 0.28 builds it (`TradeHelpers.B64GzipEncode`). The trade site runs it as a fresh search when
+ *   the browser is logged in. It carries only the inner `query`: the link has no room for the sort.
  * - **Exact-item link** (D-90, which replaces PoB's weighted recipe): the query link over a minimal query
  *   that pins one listing: the search's status, the item's name (omitted when empty) and base type, the
  *   seller's account, and `price {min = max = amount, option = currency}`. It has no `stats`, so it stays
@@ -20,9 +23,10 @@ export function tradeSearchUrl(league: string, searchId: string): string {
   return `${TRADE_SEARCH_BASE}/${encodeURIComponent(league)}/${encodeURIComponent(searchId)}`;
 }
 
-/** `https://www.pathofexile.com/trade2/search/poe2/<league>?q=<the query as URL-encoded JSON>`. */
-export function tradeQueryUrl(league: string, query: object): string {
-  return `${TRADE_SEARCH_BASE}/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify(query))}`;
+/** `https://www.pathofexile.com/trade2/search/poe2/<league>/<the inner query, gzipped, as base64url>`. */
+export function tradeQueryUrl(league: string, query: { query: object }): string {
+  const packed = gzipSync(JSON.stringify(query.query)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_');
+  return `${TRADE_SEARCH_BASE}/${encodeURIComponent(league)}/${packed}`;
 }
 
 /** What pins one listing on the trade site (D-90). */
@@ -40,7 +44,7 @@ export interface ExactItem {
 }
 
 /** The D-90 pinning query for one listing: status, name, base type, the seller and the exact price. No `stats`. */
-export function exactItemQuery(item: ExactItem): object {
+export function exactItemQuery(item: ExactItem): { query: object } {
   const filters: Record<string, unknown> = { account: { input: item.account } };
   if (item.price) filters.price = { min: item.price.amount, max: item.price.amount, option: item.price.currency };
   return {

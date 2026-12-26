@@ -139,7 +139,7 @@ function namesIn(file: string, bases: ReadonlySet<string>): string[] {
 const pinNamesMemo = new Map<string, Set<string>>();
 const pinBasesMemo = new Map<string, Set<string>>();
 
-/** The base names the pin defines, `Data/Bases/*.lua`'s `itemBases["<name>"]`. Memoized by the PoB source folder. */
+/** The base names the pin defines, each `Data/Bases/*.lua` entry's `name`. Memoized by the PoB source folder. */
 export function pinBaseNames(pobSrc: string): Set<string> {
   const memo = pinBasesMemo.get(pobSrc);
   if (memo) return memo;
@@ -157,7 +157,7 @@ export function pinBaseNames(pobSrc: string): Set<string> {
     } catch {
       text = '';
     }
-    for (const m of text.matchAll(/^itemBases\["((?:[^"\\]|\\.)*)"\]/gm)) bases.add(m[1].replace(/\\(.)/g, '$1'));
+    for (const m of text.matchAll(/^\tname = "((?:[^"\\]|\\.)*)"/gm)) bases.add(m[1].replace(/\\(.)/g, '$1'));
   }
   pinBasesMemo.set(pobSrc, bases);
   return bases;

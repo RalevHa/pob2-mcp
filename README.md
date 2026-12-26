@@ -228,7 +228,7 @@ test keeps it equal to the registry. Group `trade` is hidden by `POE_TRADE_DISAB
 | `toggle_gem` | core | Enable or disable a specific gem within a socket group |
 | `setup_skill_with_gems` | core | Setup a complete skill with multiple support gems in one operation. |
 | `add_multiple_items` | core | Add multiple items at once (efficient bulk operation). |
-| `plan_leveling` | core | Generate a PoE2 0.5 leveling guide for a build: act/interlude progression with bosses and level targets, Trials of Ascendancy timing, skill-tag-aware support direction, support-socket guidance, and passive tree priority order |
+| `plan_leveling` | core | Generate a PoE2 1.0 leveling guide for a build: six-act progression with bosses and zone levels, Trials of Ascendancy timing, skill-tag-aware support direction, support-socket guidance, and passive tree priority order |
 | `compile_plan` | core | Compile a build-guide plan (a plan.json in the guides folder) into one Path of Building 2 build with one loadout per guide stage: each stage gets its own passive tree with weapon-set passives and attribute choices, its skill groups each on weapon set 1, 2 or both (a group's weaponSet), and stages with identical gear, gems or configuration share one item, skill or config set. |
 | `guide_run` | core | Start or resume a build-guide run, check a plan without compiling it, or read one stage or every claim of a plan. |
 | `plan_from_build` | core | Read a player's Path of Building 2 file, a builds-folder file or an import code, into a plan in a run folder, without the engine and without writing the file. |

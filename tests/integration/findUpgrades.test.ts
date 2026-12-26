@@ -7,6 +7,7 @@
  * HTTP is a `fixtureFetch` serving `data-leagues`, `data-stats` and searches and fetches synthesized from
  * the trade2 fixtures. The credential getter returns a sentinel cookie unless the AC says otherwise.
  */
+import { decodeTradeLink } from '../helpers/tradeLink';
 import { afterAll, beforeAll, expect, it, jest } from '@jest/globals';
 import { engineDescribe } from '../helpers/engine';
 import { startSessionFixture, type SessionFixture } from '../helpers/engineSession';
@@ -184,7 +185,7 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
       expect(result.kind).toBe('fallback');
       if (result.kind === 'fallback') {
         expect(result.reason).toContain('Query is too complex');
-        expect(result.link.startsWith('https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites?q=')).toBe(true);
+        expect(result.link.startsWith('https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/')).toBe(true);
       }
     },
     TIMEOUT,
@@ -212,10 +213,8 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
       expect(calls).toEqual([]);
       if (result.kind !== 'fallback') throw new Error(`expected fallback, got ${result.kind}`);
       expect(result.reason).toMatch(/POESESSID/);
-      expect(result.link.startsWith('https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites?q=')).toBe(true);
-      const q = new URL(result.link).searchParams.get('q') as string;
-      expect(JSON.parse(q)).toEqual(reference.query);
-      expect(JSON.parse(decodeURIComponent(result.link.split('?q=')[1]))).toEqual(reference.query);
+      expect(result.link.startsWith('https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/')).toBe(true);
+      expect(decodeTradeLink(result.link).query).toEqual(reference.query.query);
 
       const op = await run(input, [], { credentials: () => ({ sessionId: null, source: 'dotenv', problem: 'op-reference' }), data: false });
       if (op.result.kind !== 'fallback') throw new Error('expected fallback');
@@ -285,7 +284,7 @@ engineDescribe('find_upgrades search pipeline (C-21) on the golden build', () =>
       expect(calls).toEqual([]);
       expect(result.kind).toBe('fallback');
       if (result.kind === 'fallback') {
-        expect(result.link.startsWith('https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites?q=')).toBe(true);
+        expect(result.link.startsWith('https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/')).toBe(true);
       }
     },
     TIMEOUT,

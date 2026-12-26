@@ -295,6 +295,7 @@ engineDescribe('Lua trade actions on the golden build (C-13)', () => {
          for i in ipairs(safe) do
            local item = construct('Item', safe[i].item_string)
            if item.base and item.type then
+             item:NormaliseQuality()
              build.itemsTab:CopyAnointsAndAugments(item, true, true, 'Body Armour')
              safe[i].item_string = item:BuildRaw()
            end

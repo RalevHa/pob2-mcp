@@ -12,6 +12,7 @@
  * so the server's rate limiter, which reads it, never makes one call wait on another's windows (the
  * "fake limiter clock"); a case that sends several searches in one call moves it on per search too.
  */
+import { decodeTradeLink } from '../helpers/tradeLink';
 import fs from 'fs';
 import path from 'path';
 import { performance } from 'perf_hooks';
@@ -180,11 +181,11 @@ function countOf(text: string, label: string): number {
 
 const round4 = (x: number) => Math.round(x * 1e4) / 1e4;
 
-const LINK_PREFIX = 'https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites?q=';
+const LINK_PREFIX = 'https://www.pathofexile.com/trade2/search/poe2/Forbidden%20Rites/';
 
-/** The query a `Buy:` link carries (its `q` parameter, decoded). */
+/** The query a `Buy:` link carries (decoded). */
 function linkQuery(link: string): unknown {
-  return JSON.parse(new URL(link).searchParams.get('q') as string);
+  return decodeTradeLink(link);
 }
 
 /** The D-90 pinning query for a fetched listing under the search's `status`. */
@@ -375,7 +376,7 @@ engineDescribe('find_upgrades through the MCP tool (WU-23, C-14 steps 10–13)',
       expect(plain.shown.filter((s) => !s.compact).length).toBeGreaterThanOrEqual(10);
 
       // Long whispers on half the listings push some into compact lines: those carry their Buy too.
-      const mixed = await checkBuys((id, i) => deriveListing(id, i, i % 2 === 0 ? { whisper: `@seller-${i} hi ${'w'.repeat(1_000)}` } : {}));
+      const mixed = await checkBuys((id, i) => deriveListing(id, i, i % 2 === 0 ? { whisper: `@seller-${i} hi ${'w'.repeat(1_300)}` } : {}));
       const compact = mixed.shown.filter((s) => s.compact);
       expect(compact.length).toBeGreaterThan(0);
       expect(compact.some((s) => s.buy!.startsWith(LINK_PREFIX))).toBe(true);
@@ -1122,7 +1123,7 @@ engineDescribe('find_upgrades through the MCP tool (WU-23, C-14 steps 10–13)',
       const out = await call({ slot: 'Body Armour', required_mods: [{ trade_id: LIFE, min: 80 }] });
       expect(out.isError).toBe(false);
       expect(out.text.startsWith('[trade:no_session] Trade search not run: no POESESSID set.')).toBe(true);
-      expect(out.text).toMatch(/\nhttps:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Forbidden%20Rites\?q=\S+$/);
+      expect(out.text).toMatch(/\nhttps:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Forbidden%20Rites\/\S+$/);
       // AC-K79 (D-474): the pace line (this test server's pace is off) just before the link's two lines.
       expect(out.text.split('\n').slice(-3)[0]).toBe('Pace: off (test setting).');
       expect(http.calls).toEqual([]);

@@ -185,7 +185,7 @@ engineDescribe('engine ops: items, gems, skills on the golden build (WU-11)', ()
       const tools = await f.server.client.listTools();
       const toggle = tools.tools.find((t) => t.name === 'toggle_flask')!;
       const props = toggle.inputSchema.properties as Record<string, { enum?: string[] }>;
-      expect(props.slot.enum).toEqual(['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3']);
+      expect(props.slot.enum).toEqual(['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3', 'Charm 4', 'Charm 5', 'Charm 6']);
 
       const slotActive = () => luaQuery<boolean>(`return build.itemsTab.slots['Charm 1'].active == true`);
       const reported = async () => (await run('read', (c) => c.getItems())).find((i) => i.slot === 'Charm 1')?.active;

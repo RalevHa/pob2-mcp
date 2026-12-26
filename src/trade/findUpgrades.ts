@@ -40,7 +40,7 @@
  *
  * Amendment 14 (D-494, C-14):
  * - `link_only: true` ends the flow after step 4 with no request: PoB's ranking of the slot's affixes (the top
- *   `LINK_ONLY_RANKING`, in PoB's order, each with its gain at the middle roll and its weight per point) and the `?q=`
+ *   `LINK_ONLY_RANKING`, in PoB's order, each with its gain at the middle roll and its weight per point) and the query
  *   link of the generated query, which needs the league from the input or `POE_LEAGUE` (it isn't looked up). It rides
  *   the fallback's path (`kind: 'fallback'`, `cause: 'link_only'`): no search, a link.
  * - Every fallback names its cause, `no_session`, `session_rejected` or `too_complex`, which the reply prints as
@@ -237,7 +237,7 @@ export type UpgradeSearchResult =
       cause: FallbackCause;
       reason: string;
       hint: string;
-      /** The generated query's `?q=` link; empty only for `link_only` with no league known. */
+      /** The generated query's link; empty only for `link_only` with no league known. */
       link: string;
       notes: string[];
       /** `link_only`'s ranking. */

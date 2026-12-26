@@ -508,7 +508,7 @@ function M.generate_query(params)
 
   local result
   gen.requesterContext = {}
-  gen.requesterCallback = function(_, queryJson, errMsg) result = { queryJson = queryJson, err = errMsg } end
+  gen.requesterCallback = function(_, query, errMsg) result = { query = query, err = errMsg } end
   gen.calcContext = {}
   gen:StartQuery(slot, options)
   local co = gen.calcContext.co
@@ -549,8 +549,10 @@ function M.generate_query(params)
   gen:FinishQuery()
   if not result then fail('PoB\'s query generator produced no query for ' .. slotName) end
   if result.err then fail('PoB found no mods to search for in ' .. slotName) end
-  local query = dkjson.decode(result.queryJson)
-  if type(query) ~= 'table' then fail('PoB\'s query generator produced an unreadable query') end
+  if type(result.query) ~= 'table' then fail('PoB\'s query generator produced an unreadable query') end
+  -- FinishQuery hands over the bare query; the search handler adds the sort (TradeQuery.lua:1145-1148). The JSON
+  -- round trip makes a copy, so the edits below never reach PoB's own tables.
+  local query = dkjson.decode(dkjson.encode({ query = result.query, sort = { ['statgroup.0'] = 'desc' } }))
   if excludeCorrupted then
     -- D-488: rares are never corrupted, so a link asks for uncorrupted listings (the trade site's option filter).
     query.query.filters = query.query.filters or {}
@@ -642,6 +644,13 @@ function M.evaluate_items(params)
       local probe = construct('Item', e.item_string)
       if not probe.base then error('PoB could not parse the item', 0) end
       error('the item does not fit slot ' .. slotName, 0)
+    end
+
+    -- PoB assumes the buyer adds quality (TradeQuery.lua:1164-1171).
+    local bought = construct('Item', e.item_string)
+    if bought.base then
+      bought:NormaliseQuality()
+      e.item_string = bought:BuildRaw()
     end
 
     -- Rune and anoint handling, as the "Find best" callback does it (TradeQuery.lua:1040-1068).

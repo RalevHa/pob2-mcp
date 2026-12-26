@@ -34,7 +34,7 @@ export const TOO_COMPLEX_BODY = readTrade2<{ error: { code: number; message: str
  * PoB's generated Body Armour query for the golden build (spike S-1), as sent in the logged-in capture:
  * 29 weighted filters, an `and` group with one required mod, a price max of 200 and a max level of 80.
  */
-export const GENERATED_BODY_ARMOUR_QUERY = readTrade2<Record<string, unknown>>('search-weighted-session.request.json');
+export const GENERATED_BODY_ARMOUR_QUERY = readTrade2<Record<string, unknown> & { query: object }>('search-weighted-session.request.json');
 
 export interface FetchListing {
   id: string;

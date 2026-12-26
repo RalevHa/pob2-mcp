@@ -1,24 +1,17 @@
 /**
- * PoE2 campaign data (patch 0.5 "Return of the Ancients").
+ * PoE2 campaign data (patch 1.0).
  *
- * Authoritative, hand-maintained dataset for the leveling planner. PoB2's
- * shipped `QuestRewards.lua` only has clean PoE2 data for Acts 1–3 (Acts 4–6 in
- * that file are stale PoE1 areas), so it can't be used wholesale — these numbers
- * are sourced from the live 0.5 campaign guides instead.
- *
- * Structure of 0.5: four Acts plus three Interludes (the Interludes replaced the
- * old "Cruel" second campaign run that was removed in 0.3 — there is NO Cruel
- * difficulty in 0.5). Ascendancy points come from the Trials of Ascendancy
+ * Hand-maintained dataset for the leveling planner. 1.0 has six acts; the
+ * Interludes were removed. Ascendancy points come from the Trials of Ascendancy
  * (Trial of the Sekhemas in Act 2, Trial of Chaos in Act 3), NOT a Labyrinth.
  *
- * Level targets are "expected character level on completion" and are approximate
- * — players over/under-level. Re-verify boss names and levels each patch.
+ * `zoneLevel` is the area level of the act's final zone, not a character level.
  *
- * Sources (verified 2026-06):
+ * Sources (read 2026-12-23):
  *  - https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide
- *  - https://maxroll.gg/poe2/news/act-4-and-interludes-campaign-walkthrough-plus-boss-guides
- *  - https://maxroll.gg/poe2/getting-started/trials-of-ascendancy
- *  - https://game8.co/games/Path-of-Exile-2/archives/486659
+ *  - https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-campaign-walkthrough
+ *    (only source for the Act 5 and Act 6 bosses and for all zone levels)
+ *  - https://ninthskygames.com/en/poe2/guides/poe2-1-0-patch-notes
  */
 
 export interface PoE2Trial {
@@ -33,17 +26,14 @@ export interface PoE2Trial {
 }
 
 export interface PoE2CampaignSegment {
-  kind: "act" | "interlude";
   /** Ordered position in the campaign (1-based). */
   order: number;
-  /** Display name, e.g. "Act 2" or "Interlude: The Stolen Barya". */
+  /** Display name, e.g. "Act 2". */
   name: string;
   /** Final / capstone boss of the segment. */
   finalBoss: string;
-  /** Approximate character level entering the segment. */
-  levelStart: number;
-  /** Approximate character level on completing the segment. */
-  levelEnd: number;
+  /** Area level of the final zone. */
+  zoneLevel: number;
   /** Ascendancy trial available during this segment, if any. */
   trial?: PoE2Trial;
   /** Extra per-segment guidance. */
@@ -52,24 +42,20 @@ export interface PoE2CampaignSegment {
 
 export const POE2_CAMPAIGN: PoE2CampaignSegment[] = [
   {
-    kind: "act",
     order: 1,
     name: "Act 1",
     finalBoss: "Count Geonor",
-    levelStart: 1,
-    levelEnd: 22,
+    zoneLevel: 15,
     notes: [
       "Earlier capstone: The King in the Mists (Freythorn) grants +30 Spirit — worth doing.",
       "Grab movement-speed boots as soon as you can — biggest early quality-of-life upgrade.",
     ],
   },
   {
-    kind: "act",
     order: 2,
     name: "Act 2",
     finalBoss: "Jamanra, the Abomination",
-    levelStart: 22,
-    levelEnd: 38,
+    zoneLevel: 31,
     trial: {
       name: "Trial of the Sekhemas",
       ascendancyPoints: 2,
@@ -82,12 +68,10 @@ export const POE2_CAMPAIGN: PoE2CampaignSegment[] = [
     ],
   },
   {
-    kind: "act",
     order: 3,
     name: "Act 3",
     finalBoss: "Doryani, Royal Thaumaturge",
-    levelStart: 38,
-    levelEnd: 52,
+    zoneLevel: 45,
     trial: {
       name: "Trial of Chaos",
       ascendancyPoints: 2,
@@ -99,40 +83,25 @@ export const POE2_CAMPAIGN: PoE2CampaignSegment[] = [
     ],
   },
   {
-    kind: "act",
     order: 4,
     name: "Act 4",
     finalBoss: "Tavakai, the Chieftain",
-    levelStart: 52,
-    levelEnd: 62,
+    zoneLevel: 53,
     notes: [
       "Other dangerous Act 4 fights: Yama the White and Benedictus, First Herald of Utopia.",
     ],
   },
   {
-    kind: "interlude",
     order: 5,
-    name: "Interlude: Curse of Holten",
-    finalBoss: "Thane Wulfric & Lady Elyswyth",
-    levelStart: 62,
-    levelEnd: 63,
-    notes: ["Interludes replaced the old Cruel re-run — fresh content, not a repeat of the acts."],
+    name: "Act 5",
+    finalBoss: "Lumerius",
+    zoneLevel: 60,
   },
   {
-    kind: "interlude",
     order: 6,
-    name: "Interlude: The Stolen Barya",
-    finalBoss: "Azmadi, the Faridun Prince",
-    levelStart: 63,
-    levelEnd: 64,
-  },
-  {
-    kind: "interlude",
-    order: 7,
-    name: "Interlude: Doryani's Contingency",
-    finalBoss: "Doryani's Contingency (campaign finale)",
-    levelStart: 64,
-    levelEnd: 65,
+    name: "Act 6",
+    finalBoss: "The Beast",
+    zoneLevel: 64,
     notes: ["Finishing here opens the endgame (Atlas / maps)."],
   },
 ];

@@ -278,6 +278,9 @@ handlers.load_build_xml = function(params)
   -- while mode, newMode and buildName all look like a successful switch: the message is the evidence.
   if launch.promptMsg ~= nil then
     table.insert(problems, 'PoB raised while loading the build: ' .. plain(launch.promptMsg))
+    -- The next load's ImportTab reads the last build's tabs, and this one left them half made: without a tree tab it
+    -- skips them, as on the first load (ImportTab:RefreshBuildPlannerSets).
+    if _G.build then build.treeTab = nil end
   end
   -- A <Build> without targetVersion="<live>" (missing or legacy) makes Build:Init open its "Game
   -- Version" conversion popup and return before the tabs are rebuilt, which leaves the previous

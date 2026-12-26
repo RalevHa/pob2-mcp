@@ -67,7 +67,7 @@
 -- The pool moves (C-55a, D-426): beside the main swap, a second search for each weapon-set pool that has nodes (the
 -- allocated main-tree nodes tagged 1, or 2), measured with that weapon set active, since a tagged node's lines apply
 -- only on its own set (Condition:WeaponSet<n>, Modules/CalcSetup.lua:263-278). For the loadout's own set the pass's
--- calculator serves; for the other, the item set's useSecondWeaponSet is switched for the search alone and PoB's misc
+-- calculator serves; for the other, the item set's weaponSet is switched for the search alone and PoB's misc
 -- calculator is built again (Modules/Calcs.lua getMiscCalculator, which reads the flag on every calculation), the
 -- global skill cache wiped before and after. A pool's branch is one of its nodes with every node its removal cuts off
 -- (under PoB's weapon-set rule a tagged node only holds up nodes of its own set), unprotected by the rules above but
@@ -2267,17 +2267,19 @@ local function measure_call(params, ctx)
   end
 
   -- C-55a (D-426): the weapon-set pools, the allocated main-tree nodes tagged 1 or 2 (see the header).
-  local pools = { {}, {} }
+  local pools = { {}, {}, {} }
   for id, node in pairs(spec.allocNodes) do
     local m = node.allocMode or 0
     if m ~= 0 and is_main(node) then pools[m][id] = true end
   end
   local itemSet = build.itemsTab.activeItemSet
-  local active = itemSet and itemSet.useSecondWeaponSet and 2 or 1
-  -- D-437: the weapon sets that hold the main group: the set of the weapon slot its socket group is in, else both.
+  local active = itemSet and itemSet.weaponSet or 1
+  -- D-437: the weapon set that holds the main group (its set flags), or nil when every set does.
   local mainGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
-  local mainSlot = mainGroup and mainGroup.slot and build.itemsTab.slots[mainGroup.slot]
-  local mainSet = mainSlot and tonumber(mainSlot.weaponSet) or nil
+  local mainSet = nil
+  if mainGroup and not build.skillsTab:IsSocketGroupInAllWeaponSets(mainGroup) then
+    mainSet = build.skillsTab:GetSocketGroupWeaponSet(mainGroup)
+  end
   local fullDps = full_dps_stat()
 
   -- D-467: a pool group's figure on the boss config: the misc calculator's output with the group the main one.
@@ -2437,17 +2439,17 @@ local function measure_call(params, ctx)
   -- `fn(c)` with pool m's set active (switched for the call alone, the global skill cache wiped before and after) and
   -- `c` its context.
   local function in_pool(m, fn)
-    local prior = itemSet and itemSet.useSecondWeaponSet
+    local prior = itemSet and itemSet.weaponSet
     local switched = m ~= active and itemSet ~= nil
     local ok, res = pcall(function()
       if switched then
-        itemSet.useSecondWeaponSet = m == 2
+        itemSet.weaponSet = m
         if wipeGlobalCache then wipeGlobalCache() end
       end
       return fn(pool_context(m))
     end)
     if switched then
-      itemSet.useSecondWeaponSet = prior
+      itemSet.weaponSet = prior
       if wipeGlobalCache then wipeGlobalCache() end
     end
     if not ok then error(res, 0) end
@@ -2525,7 +2527,7 @@ local function measure_call(params, ctx)
 
   -- C-55a (D-426): the pool moves, one search per weapon-set pool that has nodes (see the header).
   local tPools = os.clock()
-  for m = 1, 2 do
+  for m = 1, 3 do
     if result.mode == 'swap' and next(pools[m]) ~= nil then
       local entry = in_pool(m, function(c)
         local tried, bestOne = search(c, pool_branches(c, m), false)

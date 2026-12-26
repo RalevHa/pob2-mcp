@@ -27,11 +27,12 @@ const FIXTURES = path.resolve(__dirname, '..', 'fixtures');
 const JEWEL = fs.readFileSync(path.join(FIXTURES, 'items', 'jewel.txt'), 'utf8');
 const RUBY_RING = fs.readFileSync(path.join(FIXTURES, 'items', 'ruby-ring.txt'), 'utf8');
 
-/** The 18 PoE2 equipment slots WU-11 settled (AC-E38): `ITEM_SLOTS` must stay exactly these (D-223). */
+/** The 23 PoE2 equipment slots WU-11 settled (AC-E38): `ITEM_SLOTS` must stay exactly these (D-223). */
 const WU11_ITEM_SLOTS = [
   'Weapon 1', 'Weapon 1 Swap', 'Weapon 2', 'Weapon 2 Swap',
   'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt',
-  'Charm 1', 'Charm 2', 'Charm 3', 'Flask 1', 'Flask 2',
+  'Charm 1', 'Charm 2', 'Charm 3', 'Charm 4', 'Charm 5', 'Charm 6', 'Flask 1', 'Flask 2',
+  "Prospero's Coin 1", "Prospero's Coin 2",
 ];
 
 // ---------------------------------------------------------------------------------------------------
@@ -393,10 +394,10 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
   );
 
   it(
-    'AC-K35: add_item lists ITEM_SLOTS then Jewel <id>, ascending, for exactly the 19 tree sockets a Lua query finds',
+    'AC-K35: add_item lists ITEM_SLOTS then Jewel <id>, ascending, for exactly the 67 tree sockets a Lua query finds',
     async () => {
       const ids = await luaQuery<number[]>(TREE_SOCKETS);
-      expect(ids).toHaveLength(19);
+      expect(ids).toHaveLength(67);
       const listed = (await f.server.client.listTools()).tools.find((t) => t.name === 'add_item');
       const values = (listed!.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties.slot_name.enum;
       expect(values).toEqual([...WU11_ITEM_SLOTS, ...ids.map((id) => `Jewel ${id}`)]);
@@ -753,13 +754,13 @@ engineDescribe('WU-36: L1 tree state on the engine (C-40, C-46, C-48)', () => {
 });
 
 describe('AC-K35: add_item slot enum (static)', () => {
-  it('AC-K35: add_item\'s enum is ITEM_SLOTS followed by 19 Jewel <id> slots, ascending; ITEM_SLOTS and the AC-E38 enums are unchanged (D-223)', () => {
+  it('AC-K35: add_item\'s enum is ITEM_SLOTS followed by 67 Jewel <id> slots, ascending; ITEM_SLOTS and the AC-E38 enums are unchanged (D-223)', () => {
     const schemas = getLuaToolSchemas() as Array<{ name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }>;
     const values = schemas.find((s) => s.name === 'add_item')!.inputSchema.properties.slot_name.enum!;
     expect([...ITEM_SLOTS]).toEqual(WU11_ITEM_SLOTS);
     expect(values.slice(0, WU11_ITEM_SLOTS.length)).toEqual(WU11_ITEM_SLOTS);
     const jewels = values.slice(WU11_ITEM_SLOTS.length);
-    expect(jewels).toHaveLength(19);
+    expect(jewels).toHaveLength(67);
     for (const slot of jewels) expect(slot).toMatch(/^Jewel \d+$/);
     const ids = jewels.map((slot) => Number(slot.slice('Jewel '.length)));
     expect(ids).toEqual(sorted([...new Set(ids)]));

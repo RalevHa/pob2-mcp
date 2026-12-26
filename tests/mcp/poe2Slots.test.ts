@@ -40,9 +40,9 @@ function slotEnum(schemas: Array<{ name: string; inputSchema: unknown }>, tool: 
 }
 
 describe('AC-E38: PoE2 slot enums (static)', () => {
-  it('AC-E38: PoB2 baseSlots on the pin are the 20 PoE2 slots, Arm/Leg included', () => {
+  it('AC-E38: PoB2 baseSlots on the pin are the 25 PoE2 slots, Arm/Leg included', () => {
     const base = pobBaseSlots();
-    expect(base).toHaveLength(20);
+    expect(base).toHaveLength(25);
     expect(base).toEqual(expect.arrayContaining(['Arm 1', 'Arm 2', 'Leg 1', 'Leg 2', 'Charm 3', 'Flask 2']));
   });
 
@@ -76,6 +76,6 @@ describe('AC-E38: PoE2 slot enums (in-process, listTools)', () => {
       for (const poe1 of POE1_SLOTS) expect(values).not.toContain(poe1);
     }
     // AC-E37's schema part: toggle_flask's slot enum is exactly PoE2's flasks and charms.
-    expect(slotEnum(tools, 'toggle_flask')).toEqual(['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3']);
+    expect(slotEnum(tools, 'toggle_flask')).toEqual(['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3', 'Charm 4', 'Charm 5', 'Charm 6']);
   });
 });

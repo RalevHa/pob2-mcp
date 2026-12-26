@@ -175,10 +175,10 @@ local function applyFile(file, result, list, titles)
         log(e.name .. ' is in PoB\'s release: skipped (retired)')
         return
       end
-      local base = data.itemBases[e.base]
+      local base = data.getItemBase(e.base)
       if not base then error(e.name .. ': its base ' .. e.base .. ' is not in the pin', 0) end
       local raw = uniqueRaw(e)
-      local item = new('Item', raw, 'UNIQUE', true)
+      local item = require('API.Util').construct('Item', raw, 'UNIQUE', true)
       if not item.base then error(e.name .. ': PoB does not read it as an item', 0) end
       local key = tostring(base.type or 'overlay'):lower()
       data.uniques[key] = data.uniques[key] or {}

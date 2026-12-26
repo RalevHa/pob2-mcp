@@ -1,9 +1,9 @@
 /**
  * Leveling Handlers (PoE2)
  *
- * Generates a PoE2 0.5 leveling guide from the loaded build's class /
- * ascendancy / main skill. The campaign structure (acts, interludes, bosses,
- * level targets, Trials of Ascendancy) comes from the verified dataset in
+ * Generates a PoE2 1.0 leveling guide from the loaded build's class /
+ * ascendancy / main skill. The campaign structure (acts, bosses,
+ * zone levels, Trials of Ascendancy) comes from the verified dataset in
  * `data/poe2Campaign.ts`; early-skill and support direction are driven by the
  * build's actual skill tags via the engine gem DB (`list_gems`) using the same
  * tag-gating logic as `analyze_skills` / `suggest_supports`.
@@ -173,9 +173,9 @@ export async function handlePlanLeveling(
     out += `\n`;
 
     // --- Campaign -----------------------------------------------------------
-    out += `## Campaign Progression (PoE2 0.5)\n\n`;
+    out += `## Campaign Progression (PoE2 1.0)\n\n`;
     for (const seg of POE2_CAMPAIGN) {
-      out += `### ${seg.name} — ${seg.finalBoss} (~Lvl ${seg.levelEnd})\n`;
+      out += `### ${seg.name} — ${seg.finalBoss} (final zone level ${seg.zoneLevel})\n`;
       if (seg.trial) {
         const unlocks = seg.trial.unlocksAscendancy ? " — first completion **unlocks your Ascendancy**" : "";
         out += `- **${seg.trial.name}** → +${seg.trial.ascendancyPoints} ascendancy points${unlocks}.\n`;

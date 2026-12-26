@@ -1791,9 +1791,15 @@ function M.create_socket_group(params)
     end
   end
 
+  -- PoB 0.28 ties a group to a weapon set by its set1..set3 flags and drops the slot of an ordinary group.
+  local slotCtrl = params.slot and build.itemsTab and build.itemsTab.slots[params.slot]
+  local weaponSet = slotCtrl and slotCtrl.weaponSet
   local socketGroup = {
     label = params.label or '',
-    slot = params.slot,
+    slot = not weaponSet and params.slot or nil,
+    set1 = weaponSet == nil or weaponSet == 1,
+    set2 = weaponSet == nil or weaponSet == 2,
+    set3 = weaponSet == nil or weaponSet == 3,
     enabled = params.enabled ~= false,
     includeInFullDPS = params.includeInFullDPS == true,
     groupCount = groupCount,

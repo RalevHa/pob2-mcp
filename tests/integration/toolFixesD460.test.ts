@@ -113,9 +113,9 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
           local l = build:GetLoadoutByName(${JSON.stringify(UNARMED)})
           build:SetActiveLoadout(l)
           local set = build.itemsTab.activeItemSet
-          local prior = set.useSecondWeaponSet
+          local prior = set.weaponSet
           local function measure(two)
-            set.useSecondWeaponSet = two
+            set.weaponSet = two and 2 or 1
             wipeGlobalCache()
             build.buildFlag = true
             build.calcsTab:BuildOutput()
@@ -124,7 +124,7 @@ engineDescribe('WU-117: the tool fixes B1, B2, B4 and B5 (D-460; AC-K73)', () =>
           end
           local two = measure(true)
           local one = measure(false)
-          set.useSecondWeaponSet = prior
+          set.weaponSet = prior
           wipeGlobalCache()
           build.buildFlag = true
           build.calcsTab:BuildOutput()

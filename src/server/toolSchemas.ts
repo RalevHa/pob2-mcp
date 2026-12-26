@@ -22,16 +22,22 @@ export interface ToolSchema {
 export const ITEM_SLOTS = [
   "Weapon 1", "Weapon 1 Swap", "Weapon 2", "Weapon 2 Swap",
   "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt",
-  "Charm 1", "Charm 2", "Charm 3", "Flask 1", "Flask 2",
+  "Charm 1", "Charm 2", "Charm 3", "Charm 4", "Charm 5", "Charm 6", "Flask 1", "Flask 2",
+  "Prospero's Coin 1", "Prospero's Coin 2",
 ] as const;
 
 /**
  * The pinned passive tree's jewel sockets (C-46): every node with `type == "Socket"` or `containJewelSocket`
- * in `build.latestTree.nodes`, ascending, as PoB's ItemsTab orders their `Jewel <id>` slots (19 at the pin).
+ * in `build.latestTree.nodes`, ascending, as PoB's ItemsTab orders their `Jewel <id>` slots (67 at the pin).
  */
 export const TREE_JEWEL_SOCKETS = [
-  2491, 3367, 7960, 11184, 17788, 21984, 23960, 26178, 26196, 26725,
-  32763, 39087, 46882, 54127, 55190, 60735, 61419, 61834, 62152,
+  344, 2491, 3367, 6230, 7960, 11184, 11753, 13511, 15438, 15484,
+  16878, 17788, 17820, 19598, 20785, 21984, 22613, 23788, 23960, 24912,
+  25809, 25970, 26178, 26196, 26725, 27860, 28475, 28544, 29123, 31683,
+  32671, 32763, 33631, 33989, 34483, 36044, 36130, 36578, 36634, 38296,
+  38615, 39047, 39087, 40415, 41263, 42747, 42961, 45196, 46882, 47055,
+  48768, 50864, 51396, 53779, 54127, 54258, 55190, 57242, 58953, 59740,
+  60028, 60234, 60735, 61419, 61834, 62152, 63132,
 ] as const;
 
 /**
@@ -41,7 +47,7 @@ export const TREE_JEWEL_SOCKETS = [
 export const ADD_ITEM_SLOTS = [...ITEM_SLOTS, ...TREE_JEWEL_SOCKETS.map((id) => `Jewel ${id}`)];
 
 /** The slots with an activation toggle in PoB2: flasks and charms (`toggle_flask`). */
-export const ACTIVATABLE_SLOTS = ["Flask 1", "Flask 2", "Charm 1", "Charm 2", "Charm 3"] as const;
+export const ACTIVATABLE_SLOTS = ["Flask 1", "Flask 2", "Charm 1", "Charm 2", "Charm 3", "Charm 4", "Charm 5", "Charm 6"] as const;
 
 /**
  * Get all tool schemas for registration with the MCP server
@@ -1065,7 +1071,7 @@ export function getLuaToolSchemas(): any[] {
     },
     {
       name: "plan_leveling",
-      description: "Generate a PoE2 0.5 leveling guide for a build: act/interlude progression with bosses and level targets, Trials of Ascendancy timing, skill-tag-aware support direction, support-socket guidance, and passive tree priority order",
+      description: "Generate a PoE2 1.0 leveling guide for a build: six-act progression with bosses and zone levels, Trials of Ascendancy timing, skill-tag-aware support direction, support-socket guidance, and passive tree priority order",
       inputSchema: {
         type: "object",
         properties: {

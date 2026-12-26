@@ -52,7 +52,7 @@ export interface PobSet {
 export interface PobItemSet extends PobSet {
   /** Slot name → item id, for the slots that hold an item. */
   slots: Map<string, string>;
-  /** D-517: the set's `useSecondWeaponSet`, true only for "true", as PoB reads it (`Classes/ItemsTab.lua`:1153). */
+  /** D-517: weapon set 2 is active: `weaponSet="2"`, or `useSecondWeaponSet="true"` in a file saved before PoB 0.28. */
   useSecondWeaponSet: boolean;
   /** D-517: slot name → its `active` flag (a flask's or charm's activation), for the slots that hold an item. */
   active: Map<string, boolean>;
@@ -203,7 +203,7 @@ export function parsePobXml(xml: string): PobFile {
         active.set(str(slot.name), str(slot.active) === 'true');
       }
     }
-    return { id: str(set.id), title: str(set.title) || 'Default', slots, useSecondWeaponSet: str(set.useSecondWeaponSet) === 'true', active };
+    return { id: str(set.id), title: str(set.title) || 'Default', slots, useSecondWeaponSet: str(set.weaponSet) === '2' || str(set.useSecondWeaponSet) === 'true', active };
   });
 
   const skillsNode = child(root, 'Skills');
