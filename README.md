@@ -85,8 +85,7 @@ be kept so that the next one is tested on top of it. A second tab times your map
 2. Double-click `web/start.cmd`, or run `node web/server.mjs`, and open `http://127.0.0.1:4318`.
 3. Paste a PoB code, or pick a build from your builds folder.
 
-- It works only for the Acolyte of Chayula build it was made for. The two skills it measures and the formulas are in
-  `web/pob.mjs`.
+- It works for Acolyte of Chayula builds that use Shadow Assault and Blade of Night. The formulas are in `web/pob.mjs`.
 - It never writes to your builds folder. The engine gets a copy in `web/engine/`, and your code and map notes stay in
   `web/data/`. Git ignores both folders.
 - The log is found through Steam. Set `POE_LOG` to `logs/Client.txt` if the game is somewhere else, and `PORT` to use

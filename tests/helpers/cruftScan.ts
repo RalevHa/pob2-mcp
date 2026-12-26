@@ -23,8 +23,8 @@ export const BANNED_PHRASES = [
   'eater of worlds',
 ] as const;
 
-/** Banned PoE1 class names, matched case-sensitively as whole words. */
-export const BANNED_WORDS = ['Scion', 'Marauder', 'Duelist', 'Templar', 'Shadow'] as const;
+/** Banned PoE1 class names, matched case-sensitively as whole words. PoE2 1.0 has Duelist and Shadow, so they are allowed. */
+export const BANNED_WORDS = ['Scion', 'Marauder', 'Templar'] as const;
 
 /** The banned phrases and words one text contains. */
 export function bannedIn(text: string): string[] {
