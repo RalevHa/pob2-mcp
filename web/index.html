@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ลองของก่อนซื้อ: PoE2</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Dials: ENERGY 2, RHYTHM 2, MOTION 1. PoE2 inventory look: near-black with gold frames. */
+:root{--bg:#0b0a08;--panel:#13110d;--well:#0a0907;--line:#4b3b22;--line2:#2b2317;--edge:#8a7550;--gold:#d3ad63;--text:#ddd6c8;--dim:#a79c88;--rare:#f3e27a;--up:#8fc77a;--down:#e08a72}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Noto Sans","Noto Sans Thai","Leelawadee UI",sans-serif}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+button,select,summary,label.check,input[type=checkbox]{cursor:pointer}
+button,select,input,textarea{font:inherit;color:inherit}
+:disabled{cursor:not-allowed;opacity:.6}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--rare);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:20px;line-height:1.3;color:var(--gold)}
+header p{color:var(--dim);font-size:14px}
+[role=tablist]{display:flex;gap:4px;margin-left:auto}
+.tab{min-height:44px;padding:0 16px;background:none;border:1px solid transparent;color:var(--dim)}
+.tab:hover{color:var(--text);border-color:var(--line2)}
+.tab[aria-selected=true]{color:var(--gold);border-color:var(--line);background:#231a0e}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);padding:16px;min-width:0}
+h2{font-size:18px;line-height:1.4;color:var(--gold);margin-bottom:8px}
+h3{font-size:18px;line-height:1.4;color:var(--rare);overflow-wrap:anywhere}
+.dim{color:var(--dim);font-size:14px}
+label.f{display:block;font-size:14px;margin:12px 0 4px}
+textarea,select,input[type=text]{width:100%;min-height:44px;background:var(--well);border:1px solid var(--edge);padding:8px 10px;border-radius:0}
+textarea{resize:vertical;line-height:1.5;font-size:14px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--gold)}
+.btn{min-height:44px;padding:6px 16px;border:1px solid var(--edge);background:none;line-height:1.35}
+.btn:hover:enabled{border-color:var(--gold);background:#1d160b}
+.btn:active:enabled{background:#2c2010}
+.btn.main{background:#4a3415;border-color:#b08a4c;color:#ffeccb}
+.btn.main:hover:enabled{background:#5b411c}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.err{border:1px solid var(--down);padding:10px 12px;color:#f3b5a4}
+dl.st>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:15px}
+dl.st dd{text-align:right;font-weight:600;color:#f2ead9}
+dl.st small{display:block;font-size:13px;font-weight:400}
+.up{color:var(--up)!important}.down{color:var(--down)!important}
+/* The four numbers this build is judged on. Boss is the largest because it is the first question about any item. */
+.key{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;border:1px solid var(--line2);background:var(--well);margin:12px 0}
+.key>div{padding:10px 14px;border-left:1px solid var(--line2);min-width:0}
+.key>div:first-child{border-left:0}
+.key dt{font-size:14px;color:var(--dim)}
+.key dd{font-size:22px;line-height:1.35;font-weight:600}
+.key>div:first-child dd{font-size:32px;line-height:1.2}
+.key small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.notes{list-style:none;margin:0 0 12px;display:grid;gap:6px}
+.notes li{max-width:76ch;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line2);margin-top:12px}
+summary{min-height:44px;display:flex;align-items:center;color:var(--gold)}
+summary::before{content:"+";width:20px}
+details[open]>summary::before{content:"-"}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line2);text-align:right;font-weight:400}
+th:first-child{text-align:left}
+thead th{color:var(--dim)}
+.list{list-style:none}
+.list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
+.maps>li{grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,.7fr)) minmax(0,1fr) auto}
+.maps small{display:block;color:var(--dim);font-size:13px}
+.maps form{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px 12px;align-items:end;padding-bottom:6px}
+.maps form label{margin:0 0 4px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){
+  header{padding:12px 16px}[role=tablist]{margin:0;width:100%}.tab{flex:1}
+  .key{grid-template-columns:repeat(3,minmax(0,1fr))}.key>div{padding:8px 10px}.key>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line2)}.key>div:nth-child(2){border-left:0}.key dd{font-size:18px}
+  .maps>li{grid-template-columns:repeat(3,minmax(0,1fr))}.maps>li>:first-child{grid-column:1/-1}.maps>li>.rate{grid-column:1/3}.maps form{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ลองของก่อนซื้อ</h1><p id="src">กำลังเปิด PoB ราว 5 ถึง 15 วินาที</p></div>
+  <div role="tablist" aria-label="หน้า">
+    <button class="tab" role="tab" id="t-try" aria-controls="p-try" aria-selected="true">ลองของ</button>
+    <button class="tab" role="tab" id="t-maps" aria-controls="p-maps" aria-selected="false" tabindex="-1">แมพ</button>
+  </div>
+</header>
+<main>
+  <section id="p-try" role="tabpanel" aria-labelledby="t-try" class="cols">
+    <div class="stack">
+      <form class="panel" id="try">
+        <h2>วางไอเทมที่อยากลอง</h2>
+        <p class="dim">ในเกม: ชี้ไอเทมแล้วกด Ctrl+C ในเว็บเทรด: กด Copy Item แล้ววางที่นี่</p>
+        <label class="f" for="text">ข้อความไอเทม</label>
+        <textarea id="text" rows="7" spellcheck="false"></textarea>
+        <label class="check"><input type="checkbox" id="finish" checked><span>คิดเหมือนใส่รูน quality 20% catalyst และ anoint เหมือนชิ้นเดิมแล้ว</span></label>
+        <button class="btn main" id="go">ดูว่าดีขึ้นไหม</button>
+      </form>
+      <div id="out" class="stack" aria-live="polite"></div>
+      <div class="panel" id="kept" hidden><h2>ของที่เก็บไว้ลองรวมกัน</h2><p id="sum"></p><ul class="list"></ul></div>
+    </div>
+    <div class="stack">
+      <div class="panel"><h2 id="nowh">ตัวละครตอนนี้</h2><dl class="st" id="now"><p class="dim">กำลังโหลด</p></dl></div>
+      <div class="panel">
+        <h2>บิลด์ที่ใช้</h2>
+        <label class="f" for="build">เลือกบิลด์</label><select id="build"></select>
+        <form id="code"><label class="f" for="pob">หรือวางโค้ดจาก PoB</label><textarea id="pob" rows="2" spellcheck="false"></textarea><p style="margin-top:8px"><button class="btn">ใช้โค้ดนี้</button></p></form>
+        <p class="dim" style="margin-top:12px">เว็บนี้อ่านอย่างเดียว ไม่แก้ไฟล์ PoB ของคุณ</p>
+      </div>
+    </div>
+  </section>
+  <section id="p-maps" role="tabpanel" aria-labelledby="t-maps" class="stack" hidden></section>
+</main>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
+const num = (n) => n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) < 1000 ? 1 : 0 });
+const when = (t) => new Date(t).toLocaleString('th-TH-u-ca-gregory', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+async function api(name, body = {}) {
+  let r;
+  try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch { throw Error('ติดต่อโปรแกรมไม่ได้ เปิด start.cmd แล้วลองใหม่'); }
+  const out = await r.json();
+  if (!r.ok) throw Error(out.error);
+  return out;
+}
+const fail = (e) => h('p', { className: 'err', role: 'alert', textContent: e.message });
+
+// [key, label, unit, lower is better]
+const STATS = [['boss', 'บอส'], ['clear', 'มอน'], ['ehp', 'EHP'], ['kill', 'มานาต่อการฆ่า 1 ตัว'], ['bossMana', 'มานาที่ใช้ต่อวินาที บอส', '', 1], ['clearMana', 'มานาที่ใช้ต่อวินาที มอน', '', 1],
+  ['mana', 'Mana'], ['es', 'Energy Shield'], ['phys', 'รับ Physical ได้สูงสุด'], ['ele', 'รับธาตุได้สูงสุด'], ['evade', 'โอกาสหลบ', '%'], ['crit', 'โอกาสคริ', '%'],
+  ['fire', 'Fire', '%'], ['cold', 'Cold', '%'], ['lightning', 'Lightning', '%'], ['str', 'Str'], ['dex', 'Dex'], ['int', 'Int'], ['spirit', 'Spirit ว่าง'], ['shades', 'เงา (Shade)']];
+const MAIN = ['boss', 'clear', 'ehp', 'kill'];
+const pct = (a, b) => (b / a - 1) * 100;
+const signed = (n, unit = '') => (Math.abs(n) < 0.05 ? 'เท่าเดิม' : (n > 0 ? '+' : '-') + num(Math.abs(n)) + unit);
+const tone = (n, less) => (Math.abs(n) < 0.05 ? '' : (n > 0) !== !!less ? 'up' : 'down');
+const diff = (k, a, b) => (['boss', 'clear', 'ehp'].includes(k) ? [pct(a[k], b[k]), '%'] : [b[k] - a[k], '']);
+
+let state;
+function busy(on) { for (const e of document.querySelectorAll('#p-try button, #p-try select')) e.disabled = on; document.body.setAttribute('aria-busy', on); }
+function draw(s) {
+  $('#build').replaceChildren(...s.builds.map((b) => h('option', { value: b.id, textContent: `${b.name} (${when(b.at)})`, selected: b.id === (s.build?.id ?? s.chosen) })));
+  if (s.error) { state = undefined; $('#src').textContent = 'คำนวณบิลด์นี้ไม่ได้'; $('#now').replaceChildren(fail({ message: s.error })); $('#kept').hidden = true; return; }
+  state = s;
+  $('#src').textContent = `${s.build.name} · เลเวล ${s.build.level} · บันทึกเมื่อ ${when(s.build.at)}`;
+  const mix = s.kept.length > 0;
+  $('#nowh').textContent = mix ? 'ถ้าใส่ของที่เก็บไว้' : 'ตัวละครตอนนี้';
+  $('#now').replaceChildren(...STATS.map(([k, label, unit = '', less]) => {
+    const [d, u] = diff(k, s.real, s.now);
+    return h('div', {}, h('dt', { textContent: label }), h('dd', {}, num(s.now[k]) + unit, mix && Math.abs(d) >= 0.05 ? h('small', { className: tone(d, less), textContent: signed(d, u) }) : null));
+  }), h('p', { className: 'dim', style: 'padding-top:10px', textContent: 'บอส = ความเร็วตีของ Shadow Assault x (ดาเมจตัวเอง + เงาทุกตัว) มอน = Blade of Night ตั้ง PoB: ปิด Low Life, เปิด Debilitated, Wind Dancer 3' }));
+  $('#kept').hidden = !mix;
+  $('#sum').replaceChildren('รวมทั้งชุดเทียบกับตัวละครจริง: ', ...MAIN.flatMap((k, i) => { const [d, u] = diff(k, s.real, s.now); return [i ? ', ' : '', STATS[i][1] + ' ', h('b', { className: tone(d), textContent: signed(d, u) })]; }));
+  $('#kept ul').replaceChildren(...s.kept.map((k) => h('li', {}, h('span', {}, k.name, h('small', { className: 'dim', style: 'display:block', textContent: `${k.slot}${k.old ? ' แทน ' + k.old : ''}` })),
+    h('button', { className: 'btn', textContent: 'เอาออก', ariaLabel: 'เอา ' + k.name + ' ออก', onclick: () => run('กำลังเอาออก', async () => { draw(await api('drop', { slot: k.slot })); $('#out').replaceChildren(); $('#text').focus(); }) }))));
+}
+async function run(text, job) {
+  busy(true);
+  $('#out').replaceChildren(h('p', { className: 'panel', textContent: text }));
+  try { await job(); } catch (e) { $('#out').replaceChildren(fail(e)); } finally { busy(false); }
+}
+
+const ATTR = /do not meet the (\w+) requirement of (.+?)\.?$/;
+function warn(w) {
+  const m = w.match(ATTR);
+  return m ? `${m[1]} ไม่พอสำหรับ ${/^your total/.test(m[2]) ? 'support gem ที่ใส่อยู่' : m[2]} ใส่จริงแล้วจะแรงน้อยกว่าเลขนี้` : 'PoB เตือน: ' + w;
+}
+const low = (a, b) => [['fire', 'Fire'], ['cold', 'Cold'], ['lightning', 'Lightning']].filter(([k]) => b[k] < 75 && b[k] < a[k]);
+// A slot that breaks a resistance or a requirement goes last, however much damage it adds.
+const broken = (r) => r.warnings.length + low(state.now, r.stats).length > 0;
+function result(r) {
+  const a = state.now, b = r.stats, notes = [];
+  const add = (cls, text) => notes.push(h('li', { className: cls, textContent: text }));
+  for (const l of r.lost) add('down', 'Eclipse เสีย: ' + l);
+  for (const l of r.gained) add('up', 'Eclipse ได้เพิ่ม: ' + l);
+  if (!r.lost.length && !r.gained.length) add('', 'Eclipse: ไม่มีบรรทัด Darkness, Glory หรือ Shade ที่เปลี่ยน');
+  for (const w of r.warnings) add('down', warn(w));
+  for (const [k, n] of low(a, b)) add('down', `${n} เหลือ ${num(b[k])}% ต่ำกว่า 75%`);
+  for (const [k, n] of [['bossMana', 'บอส'], ['clearMana', 'มอน']]) { const d = pct(a[k], b[k]); if (d >= 3) add('down', `ใช้มานาตอนตี${n}เพิ่ม ${num(d)}%`); }
+  if (r.added.length) add('dim', 'เติมให้แล้ว: ' + r.added.join(', '));
+  return h('article', { className: 'panel' },
+    h('h3', { textContent: r.name }), h('p', { className: 'dim', textContent: `${r.slot}${r.old ? ' แทน ' + r.old : ' (ช่องว่าง)'}` }),
+    h('dl', { className: 'key' }, ...MAIN.map((k, i) => { const [d, u] = diff(k, a, b); return h('div', {}, h('dt', { textContent: i === 3 ? 'มานาต่อฆ่า' : STATS[i][1] }), h('dd', { className: tone(d), textContent: signed(d, u) }, h('small', { textContent: num(b[k]) }))); })),
+    h('ul', { className: 'notes' }, ...notes),
+    h('button', { className: 'btn', textContent: 'เก็บชิ้นนี้ไว้ แล้วลองชิ้นต่อไป', onclick: () => run('กำลังเก็บ', async () => { draw(await api('keep', r)); $('#out').replaceChildren(); $('#text').value = ''; $('#text').focus(); }) }),
+    h('details', {}, h('summary', { textContent: 'ดูทุกค่า' }), h('table', {}, h('thead', {}, h('tr', {}, ...['ค่า', 'ตอนนี้', 'ถ้าใส่', 'ต่าง'].map((t) => h('th', { scope: 'col', textContent: t })))),
+      h('tbody', {}, ...STATS.map(([k, label, unit = '', less]) => { const [d, u] = diff(k, a, b); return h('tr', {}, h('th', { scope: 'row', textContent: label }), h('td', { textContent: num(a[k]) + unit }), h('td', { textContent: num(b[k]) + unit }), h('td', { className: tone(d, less), textContent: signed(d, u) })); })))));
+}
+const test = () => run('กำลังคำนวณ ราว 2 ถึง 5 วินาที', async () => {
+  const text = $('#text').value;
+  // The build may have been saved again in PoB since the page opened.
+  draw(await api('state'));
+  if (state) { const list = await api('try', { text, finish: $('#finish').checked }); $('#out').replaceChildren(...list.sort((x, y) => broken(x) - broken(y) || y.stats.boss - x.stats.boss).map(result)); }
+  else $('#out').replaceChildren();
+});
+$('#try').onsubmit = (e) => { e.preventDefault(); test(); };
+$('#build').onchange = (e) => run('กำลังเปิดบิลด์', async () => { draw(await api('state', { id: e.target.value })); $('#out').replaceChildren(); });
+$('#code').onsubmit = (e) => { e.preventDefault(); run('กำลังอ่านโค้ด', async () => { draw(await api('code', { code: $('#pob').value })); $('#pob').value = ''; $('#out').replaceChildren(); }); };
+
+const time = (ms) => (ms == null ? 'วัดไม่ได้' : `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}`);
+const cell = (label, value, cls = '') => h('div', { className: cls }, h('small', { textContent: label }), value);
+const million = (n) => (n == null ? 'ยังไม่ใส่ XP' : (n / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' ล้าน');
+const kind = (m) => (m === 'Unmarked' ? '' : m);
+function drawMaps(m) {
+  const line = (g) => h('tr', {}, h('th', { scope: 'row', textContent: g.name }), h('td', { textContent: g.count }), h('td', { textContent: time(g.avg) }), h('td', { textContent: g.deaths }), h('td', { textContent: million(g.rate) }));
+  const names = h('datalist', { id: 'kinds' }, ...new Set(['Abyss', 'Ritual', ...m.groups.map((g) => g.name)]).values().map((n) => h('option', { value: n })));
+  $('#p-maps').replaceChildren(
+    h('div', { className: 'panel' }, h('h2', { textContent: 'ฟาร์มแบบไหนคุ้มกว่า' }),
+      h('table', {}, h('thead', {}, h('tr', {}, ...['แบบ', 'แมพ', 'เฉลี่ย', 'ตาย', 'XP/ชม.'].map((t) => h('th', { scope: 'col', textContent: t })))), h('tbody', {}, line({ ...m.all, name: 'ทั้งหมด', count: m.count }), ...m.groups.map(line))),
+      h('p', { className: 'dim', style: 'margin-top:10px', textContent: `เวลานับจากเข้าแมพจนเข้าแมพถัดไป รวมเวลาใน hideout ${m.name ? 'นับการตายของ ' + m.name : 'นับการตายของทุกคนที่อยู่ใกล้'} ใส่ XP เองเพราะ log ไม่มีให้` })),
+    h('div', { className: 'panel' }, h('h2', { textContent: 'แมพล่าสุด' }), names,
+      m.rows.length ? h('ul', { className: 'list maps' }, ...m.rows.map((r) => mapRow(r))) : h('p', { textContent: 'ยังไม่มีแมพใน log ลงแมพ 1 รอบแล้วเปิดแท็บนี้อีกครั้ง' }),
+      h('p', { style: 'margin-top:12px' }, h('button', { className: 'btn', textContent: 'อ่าน log ใหม่', onclick: loadMaps }))));
+}
+function mapRow(r) {
+  const id = 'm' + r.key, field = (name, label, value) => h('div', {}, h('label', { className: 'f', htmlFor: id + name, textContent: label }), Object.assign(h('input', { type: 'text', id: id + name, name, value: value ?? '' }), name === 'mechanic' ? {} : { inputMode: 'numeric' }));
+  const form = h('form', { hidden: true, id }, field('mechanic', 'ฟาร์มอะไร', kind(r.mechanic)), field('before', 'XP ก่อนเข้า', r.before), field('after', 'XP หลังจบ', r.after), h('button', { className: 'btn main', textContent: 'บันทึก' }));
+  form.querySelector('input').setAttribute('list', 'kinds');
+  form.onsubmit = async (e) => {
+    e.preventDefault(); form.querySelector('.err')?.remove();
+    try { drawMaps(await api('note', { key: r.key, ...Object.fromEntries(new FormData(form)) })); document.querySelector(`[aria-controls="${id}"]`)?.focus(); } catch (x) { const p = fail(x); p.style.gridColumn = '1/-1'; form.append(p); }
+  };
+  const btn = h('button', { className: 'btn', textContent: 'จด', ariaLabel: `จดข้อมูล ${r.name} ${when(r.start)}`, onclick: () => { form.hidden = !form.hidden; btn.setAttribute('aria-expanded', !form.hidden); if (!form.hidden) form.querySelector('input').focus(); } });
+  btn.setAttribute('aria-expanded', false); btn.setAttribute('aria-controls', id);
+  return h('li', {}, h('div', {}, r.name.replace(/_/g, ' ').trim(), h('small', { textContent: [when(r.start), 'เลเวล ' + r.level, kind(r.mechanic)].filter(Boolean).join(' · ') })),
+    cell('เวลา', time(r.ms)), cell('hideout', time(r.town)), cell('ตาย', r.deaths), cell('XP/ชม.', million(r.rate), 'rate'), btn, form);
+}
+async function loadMaps() {
+  const p = $('#p-maps');
+  if (!p.children.length) p.replaceChildren(h('p', { className: 'panel', textContent: 'กำลังอ่าน log ของเกม' }));
+  try { drawMaps(await api('maps')); } catch (e) { p.replaceChildren(fail(e), h('p', {}, h('button', { className: 'btn', textContent: 'ลองอีกครั้ง', onclick: loadMaps }))); }
+}
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function pick(t) {
+  for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; }
+  if (t.id === 't-maps') loadMaps();
+}
+for (const t of tabs) { t.onclick = () => pick(t); t.onkeydown = (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { const n = tabs[(tabs.indexOf(t) + 1) % tabs.length]; pick(n); n.focus(); } }; }
+
+busy(true);
+try { draw(await api('state')); } catch (e) { $('#src').textContent = 'เปิด PoB ไม่ได้'; $('#now').replaceChildren(fail(e)); } finally { busy(false); }
+</script>
+</body>
+</html>

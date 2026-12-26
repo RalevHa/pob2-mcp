@@ -32,6 +32,7 @@ What changed:
 - **Trade:** searches and links use PoB 0.28's new link format, and listings are scored at the quality PoB assumes.
 - **Weapon sets, slots and jewel sockets:** updated to PoB 0.28's data, which has three weapon sets.
 - **Leveling advice:** `plan_leveling` follows the six acts of 1.0.
+- **Item tester page:** `web/`, a small local page for trying items on a build. See [below](#item-tester-page).
 
 Known limits:
 
@@ -72,6 +73,27 @@ PoB2 installed on Windows, the builds folder is `/mnt/c/Users/<you>/Documents/Pa
 
 `mise exec -C` runs the server with the repository's pinned Node and LuaJIT, whatever directory Claude
 Code starts it from. In a new Claude Code session, `/mcp` shows `pob2` connected, with 86 tools.
+
+## Item tester page
+
+`web/` is a small page (in Thai) that runs on your own computer. Paste an item copied from the game and it shows how
+boss damage, clear damage, EHP and mana change, with a warning when a resistance or a requirement breaks. An item can
+be kept so that the next one is tested on top of it. A second tab times your maps from the game's log.
+
+1. Install Node 24 and register `pob2` with Claude Code on the same computer, as above. The page starts the server with
+   that registration, so on Windows with WSL2 it runs on the Windows side.
+2. Double-click `web/start.cmd`, or run `node web/server.mjs`, and open `http://127.0.0.1:4318`.
+3. Paste a PoB code, or pick a build from your builds folder.
+
+- It works only for the Acolyte of Chayula build it was made for. The two skills it measures and the formulas are in
+  `web/pob.mjs`.
+- It never writes to your builds folder. The engine gets a copy in `web/engine/`, and your code and map notes stay in
+  `web/data/`. Git ignores both folders.
+- The log is found through Steam. Set `POE_LOG` to `logs/Client.txt` if the game is somewhere else, and `PORT` to use
+  another port.
+- `web/maps.mjs` comes from [hetri-courses/pob2-mcp](https://github.com/hetri-courses/pob2-mcp) (MIT, see
+  `web/LICENSE-hetri.txt`).
+- `node --test web/test.mjs` checks the item handling without the engine.
 
 ## The Claude Code plugin
 
